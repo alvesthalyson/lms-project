@@ -10,3 +10,19 @@ configure({ asyncUtilTimeout: 4000 });
 afterEach(() => {
   cleanup();
 });
+
+// Some Node versions leave jsdom without a usable localStorage: give the tests a small in-memory one then.
+if (typeof window !== "undefined" && typeof window.localStorage?.getItem !== "function") {
+  const data = new Map<string, string>();
+  const memory: Storage = {
+    get length() {
+      return data.size;
+    },
+    clear: () => data.clear(),
+    getItem: (key) => data.get(key) ?? null,
+    key: (index) => [...data.keys()][index] ?? null,
+    removeItem: (key) => void data.delete(key),
+    setItem: (key, value) => void data.set(key, String(value)),
+  };
+  Object.defineProperty(window, "localStorage", { value: memory, configurable: true });
+}

@@ -129,7 +129,8 @@ describe("recorded narration", () => {
     }
     vi.stubGlobal("SpeechSynthesisUtterance", Utterance);
     vi.stubGlobal("speechSynthesis", { speak: (u: Utterance) => spoken.push(u.text), cancel: vi.fn(), getVoices: () => [{ name: "Voz", lang: "pt-BR" }], addEventListener: vi.fn(), removeEventListener: vi.fn() });
-    narrate(["Um. Dois.", "Três. Quatro.", "Cinco."], "pt", { manifest, from: 1 });
+    const paragraphs = ["Um. Dois.", "Três. Quatro.", "Cinco."];
+    narrate(paragraphs, "pt", { manifest: { ...manifest, texts: paragraphs }, from: 1 });
     FakeAudio.all.find((audio) => audio.play.mock.calls.length > 0)!.onerror?.();
     expect(spoken).toEqual(["Três."]); // the second paragraph, not the first
   });
