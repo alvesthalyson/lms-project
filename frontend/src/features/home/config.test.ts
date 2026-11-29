@@ -9,6 +9,23 @@ function everyHotspot(): Array<[string, Hotspot]> {
   });
 }
 
+type Shape = ReadonlyArray<readonly [number, number]>;
+
+function inside([x, y]: readonly [number, number], shape: Shape): boolean {
+  let result = false;
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const [xi, yi] = shape[i]!;
+    const [xj, yj] = shape[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) result = !result;
+  }
+  return result;
+}
+
+/** Whether two outlines meet: a corner of one lies inside the other. */
+function shapesOverlap(a: Shape, b: Shape): boolean {
+  return a.some((point) => inside(point, b)) || b.some((point) => inside(point, a));
+}
+
 describe("HOME_ROOMS", () => {
   it("keeps every hotspot inside its picture", () => {
     for (const [, h] of everyHotspot()) {
@@ -100,7 +117,9 @@ describe("the second floor", () => {
     const glass = HOME_ROOMS.upstairs.hourglass!;
     expect(book.shape!.length).toBeGreaterThan(8);
     expect(book.width).toBeGreaterThan(book.height);
-    expect(book.left).toBeGreaterThan(glass.left + glass.width);
+    // their boxes touch at a corner, but the shapes themselves do not meet
+    expect(shapesOverlap(book.shape!, glass.shape!)).toBe(false);
+    expect(book.left + book.width).toBeGreaterThan(glass.left + glass.width);
     expect(HOME_ROOMS.library.favorites).toBeUndefined();
   });
 

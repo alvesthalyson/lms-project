@@ -16,12 +16,17 @@ class FakeNode {
   buffer: unknown = null;
   loop = false;
   connect = vi.fn((target: unknown) => target);
+  disconnect = vi.fn();
   start = vi.fn();
   stop = vi.fn();
 }
 const made = { contexts: 0, sources: 0, oscillators: 0 };
+/** The clock of the fake context, so that a test can let time pass. */
+const clock = { now: 10 };
 class FakeAudioContext {
-  currentTime = 10;
+  get currentTime(): number {
+    return clock.now;
+  }
   sampleRate = 8000;
   state = "running";
   destination = new FakeNode();
@@ -49,6 +54,7 @@ async function freshEngine() {
 
 beforeEach(() => {
   made.contexts = made.sources = made.oscillators = 0;
+  clock.now = 10;
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -194,7 +200,8 @@ describe("rose sound", () => {
     const stop = sfx.lullaby();
     expect(made.oscillators).toBeGreaterThanOrEqual(3 + 6); // the first chord's pad, and most of its notes
     const first = made.oscillators;
-    vi.advanceTimersByTime(3000); // the next bar is scheduled as it comes within reach
+    clock.now += 8; // a bar later, the next one comes within reach
+    vi.advanceTimersByTime(1000);
     expect(made.oscillators).toBeGreaterThan(first);
     stop();
     const stopped = made.oscillators;

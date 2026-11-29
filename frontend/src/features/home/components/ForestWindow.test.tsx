@@ -195,6 +195,8 @@ describe("ForestWindow", () => {
     const { container } = show([POETRY]);
     act(() => {
       fireEvent.ended(container.querySelector("video")!);
+    });
+    act(() => {
       vi.advanceTimersByTime(1300);
     });
     expect(speak).toHaveBeenCalledTimes(1);
@@ -208,6 +210,8 @@ describe("ForestWindow", () => {
     act(() => {
       visibility.mockReturnValue("visible");
       document.dispatchEvent(new Event("visibilitychange"));
+    });
+    act(() => {
       vi.advanceTimersByTime(1300);
     });
     expect(speak).toHaveBeenCalledTimes(1);
@@ -222,7 +226,7 @@ describe("ForestWindow", () => {
 
   it("ends by offering the shelf of the story's category, and opens it", async () => {
     const cat: Category = { id: 9, name: "Outra", slug: STORIES.pt.category };
-    const { onOpenCategory } = show([POETRY, FANTASY, cat]);
+    const { onOpenCategory } = show([FANTASY, cat]);
     await userEvent.setup().click(screen.getByRole("button", { name: "Continuar a história: estante Outra" }));
     expect(onOpenCategory).toHaveBeenCalledWith(cat);
   });
