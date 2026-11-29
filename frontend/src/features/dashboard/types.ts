@@ -7,7 +7,7 @@ export interface DashboardSummary {
 }
 
 export interface MostBorrowedRow {
-  book: { id: number; title: string; isbn: string; cover_image: string | null };
+  book: { id: number; title: string; title_i18n?: Record<"pt" | "en" | "ja", string>; isbn: string; cover_image: string | null };
   loan_count: number;
 }
 
@@ -17,7 +17,7 @@ export interface ActivityEntry {
   action_label: string;
   actor: { id: number; email: string; full_name: string; member_number: string | null } | null;
   member: { id: number; email: string; full_name: string; member_number: string | null } | null;
-  book: { id: number; title: string; isbn: string; cover_image: string | null } | null;
+  book: { id: number; title: string; title_i18n?: Record<"pt" | "en" | "ja", string>; isbn: string; cover_image: string | null } | null;
   metadata: Record<string, unknown>;
   created_at: string;
 }

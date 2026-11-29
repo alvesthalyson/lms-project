@@ -31,6 +31,9 @@ class BookFilter(df.FilterSet):
             return queryset
         return queryset.filter(
             Q(title__icontains=value)
+            | Q(title_pt__icontains=value)
+            | Q(title_en__icontains=value)
+            | Q(title_ja__icontains=value)
             | Q(authors__name__icontains=value)
             | Q(isbn__icontains=value.replace("-", ""))
         ).distinct()

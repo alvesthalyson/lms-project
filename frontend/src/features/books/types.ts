@@ -21,6 +21,8 @@ export interface Category {
 export interface Book {
   id: number;
   title: string;
+  /** The title in each site language (the server falls back to `title` where there is no translation). */
+  title_i18n?: Record<"pt" | "en" | "ja", string>;
   authors: Author[];
   isbn: string;
   publisher: string;
@@ -65,6 +67,10 @@ export interface BookListParams {
 /** Body of POST /books/ and PATCH /books/{id}/. */
 export interface BookWritePayload {
   title: string;
+  /** Optional translations of the title; blank = show `title`. */
+  title_pt?: string;
+  title_en?: string;
+  title_ja?: string;
   isbn: string;
   publisher: string;
   publication_year: number | null;

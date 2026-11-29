@@ -134,6 +134,11 @@ def cover_for(book: Book, request=None) -> str | None:
 
 class _CoverMixin(serializers.Serializer):
     cover_image = serializers.SerializerMethodField()
+    title_i18n = serializers.SerializerMethodField()
+
+    def get_title_i18n(self, obj) -> dict[str, str]:
+        """The title in each language; a language without a translation falls back to the catalogued title."""
+        return {lang: getattr(obj, f"title_{lang}") or obj.title for lang in ("pt", "en", "ja")}
 
     def get_cover_image(self, obj) -> str | None:
         return cover_for(obj, self.context.get("request"))
@@ -144,7 +149,7 @@ class BookSummarySerializer(_CoverMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Book
-        fields = ["id", "title", "isbn", "cover_image"]
+        fields = ["id", "title", "title_i18n", "isbn", "cover_image"]
         read_only_fields = fields
 
 
@@ -167,6 +172,7 @@ class BookListSerializer(_CoverMixin, serializers.ModelSerializer):
         fields = [
             "id",
             "title",
+            "title_i18n",
             "authors",
             "isbn",
             "publisher",
@@ -239,6 +245,9 @@ class BookWriteSerializer(serializers.ModelSerializer):
         model = Book
         fields = [
             "title",
+            "title_pt",
+            "title_en",
+            "title_ja",
             "isbn",
             "publisher",
             "publication_year",

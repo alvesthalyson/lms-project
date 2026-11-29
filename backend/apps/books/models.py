@@ -63,6 +63,10 @@ class Author(TimeStampedModel):
 
 class Book(TimeStampedModel):
     title = models.CharField(max_length=255)
+    # The name of the book in each language of the site. Blank means "no translation": readers then see `title`.
+    title_pt = models.CharField("title (Português)", max_length=255, blank=True)
+    title_en = models.CharField("title (English)", max_length=255, blank=True)
+    title_ja = models.CharField("title (日本語)", max_length=255, blank=True)
     authors = models.ManyToManyField(Author, related_name="books")
     isbn = models.CharField(max_length=13, unique=True, validators=[isbn_validator])
     publisher = models.CharField(max_length=255, blank=True)

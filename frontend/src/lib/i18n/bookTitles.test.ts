@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bookTitle, titleKey } from "./bookTitles";
+import { nameOf } from "./useT";
 
 describe("bookTitle", () => {
   it("shows a book in the language of the reader, whichever language it was catalogued in", () => {
@@ -25,5 +26,18 @@ describe("bookTitle", () => {
     expect(bookTitle("Um Livro Qualquer", "en")).toBe("Um Livro Qualquer");
     expect(bookTitle("Altan Tobchi", "pt")).toBe("Altan Tobchi"); // no Portuguese name: the catalogued one stays
     expect(bookTitle("", "ja")).toBe("");
+  });
+});
+
+describe("nameOf (the title the server sends per language)", () => {
+  it("prefers the title the librarian wrote for the language, then the built-in table, then the catalogued title", () => {
+    const written = { title: "Um Livro Qualquer", title_i18n: { pt: "Um Livro Qualquer", en: "Any Book", ja: "ある本" } };
+    expect(nameOf(written, "en")).toBe("Any Book");
+    expect(nameOf(written, "ja")).toBe("ある本");
+    expect(nameOf(written, "pt")).toBe("Um Livro Qualquer");
+    // the server falls back to the catalogued title where nothing was written: the table still gets its turn
+    const fallback = { title: "Dom Quixote", title_i18n: { pt: "Dom Quixote", en: "Dom Quixote", ja: "Dom Quixote" } };
+    expect(nameOf(fallback, "en")).toBe("Don Quixote");
+    expect(nameOf({ title: "Um Livro Qualquer" }, "en")).toBe("Um Livro Qualquer");
   });
 });

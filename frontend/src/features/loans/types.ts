@@ -4,7 +4,7 @@ export interface Loan {
   id: number;
   member: { id: number; email: string; full_name: string; member_number: string | null };
   copy: { id: number; barcode: string };
-  book: { id: number; title: string; isbn: string; cover_image: string | null };
+  book: { id: number; title: string; title_i18n?: Record<"pt" | "en" | "ja", string>; isbn: string; cover_image: string | null };
   loaned_at: string;
   /** YYYY-MM-DD */
   due_date: string;
@@ -18,7 +18,7 @@ export interface Fine {
   id: number;
   loan_id: number;
   member: { id: number; email: string; full_name: string; member_number: string | null };
-  book: { id: number; title: string; isbn: string; cover_image: string | null };
+  book: { id: number; title: string; title_i18n?: Record<"pt" | "en" | "ja", string>; isbn: string; cover_image: string | null };
   reason: "OVERDUE" | "LOST" | "DAMAGED";
   /** Decimal string, e.g. "1.50". */
   amount: string;

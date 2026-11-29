@@ -15,6 +15,9 @@ export function buildBookRequestBody(payload: BookWritePayload): FormData | Reco
 
   const form = new FormData();
   form.append("title", rest.title);
+  for (const key of ["title_pt", "title_en", "title_ja"] as const) {
+    if (rest[key] !== undefined) form.append(key, rest[key]);
+  }
   form.append("isbn", rest.isbn);
   form.append("publisher", rest.publisher);
   if (rest.publication_year !== null) form.append("publication_year", String(rest.publication_year));

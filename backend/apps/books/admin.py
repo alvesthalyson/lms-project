@@ -58,8 +58,14 @@ class BookCopyInline(admin.TabularInline):
 class BookAdmin(admin.ModelAdmin):
     list_display = ("title", "isbn", "category", "total_copies", "available_copies", "is_active")
     list_filter = ("category", "is_active")
-    search_fields = ("title", "isbn", "authors__name")
+    search_fields = ("title", "title_pt", "title_en", "title_ja", "isbn", "authors__name")
     list_select_related = ("category",)
+    fieldsets = (
+        (None, {"fields": ("title", "isbn", "authors", "category", "is_active")}),
+        ("Title in each language", {"fields": ("title_pt", "title_en", "title_ja"), "description": "Leave blank to show the title above."}),
+        ("Details", {"fields": ("publisher", "publication_year", "pages", "description", "cover_image", "cover_url")}),
+        ("Stock", {"fields": ("total_copies", "available_copies", "created_at", "updated_at")}),
+    )
     filter_horizontal = ("authors",)
     readonly_fields = ("total_copies", "available_copies", "created_at", "updated_at")
     inlines = [BookCopyInline]
