@@ -225,9 +225,10 @@ describe("ForestWindow", () => {
   });
 
   it("ends by offering the shelf of the story's category, and opens it", async () => {
-    const cat: Category = { id: 9, name: "Outra", slug: STORIES.pt.category };
+    // the shelf is found by the slug of the story's category (its name is shown in the reader's language: "Poesia")
+    const cat: Category = { id: 9, name: "Versos", slug: STORIES.pt.category };
     const { onOpenCategory } = show([FANTASY, cat]);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Continuar a história: estante Outra" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Continuar a história: estante Poesia" }));
     expect(onOpenCategory).toHaveBeenCalledWith(cat);
   });
 
