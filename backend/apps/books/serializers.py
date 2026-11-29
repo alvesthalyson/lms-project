@@ -1,25 +1,14 @@
 import re
 
+from django.utils import timezone
 from django.utils.text import slugify
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
-from .models import Author, Book, BookCopy, Category, CopyStatus
+from .isbn import is_valid_isbn, to_isbn13  # noqa: F401  (re-exported: other code imports it from here)
+from .models import Author, Book, BookCopy, Category, CopyStatus, Review
 
 MAX_COVER_BYTES = 5 * 1024 * 1024
-
-
-def is_valid_isbn(value: str) -> bool:
-    """Checksum validation for a normalised ISBN-10 / ISBN-13 (no hyphens, upper-case)."""
-    if re.fullmatch(r"\d{13}", value):
-        total = sum(int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate(value[:12]))
-        return (10 - total % 10) % 10 == int(value[12])
-    if re.fullmatch(r"\d{9}[\dX]", value):
-        total = sum(
-            (10 - i) * (10 if d == "X" else int(d)) for i, d in enumerate(value)
-        )
-        return total % 11 == 0
-    return False
 
 
 class ISBNField(serializers.CharField):
@@ -66,9 +55,16 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class AuthorSerializer(serializers.ModelSerializer):
+    country = serializers.RegexField(
+        r"^[A-Za-z]{2}$", required=False, allow_blank=True, error_messages={"invalid": "Use an ISO 3166-1 alpha-2 code, e.g. BR."}
+    )
+
     class Meta:
         model = Author
-        fields = ["id", "name"]
+        fields = ["id", "name", "country"]
+
+    def validate_country(self, value: str) -> str:
+        return value.strip().upper()
 
 
 # --------------------------------------------------------------------------
@@ -128,7 +124,22 @@ class BookCopyUpdateSerializer(serializers.ModelSerializer):
 # --------------------------------------------------------------------------
 
 
-class BookSummarySerializer(serializers.ModelSerializer):
+def cover_for(book: Book, request=None) -> str | None:
+    """The uploaded cover if there is one, else the external cover URL, else None."""
+    if book.cover_image:
+        url = book.cover_image.url
+        return request.build_absolute_uri(url) if request is not None else url
+    return book.cover_url or None
+
+
+class _CoverMixin(serializers.Serializer):
+    cover_image = serializers.SerializerMethodField()
+
+    def get_cover_image(self, obj) -> str | None:
+        return cover_for(obj, self.context.get("request"))
+
+
+class BookSummarySerializer(_CoverMixin, serializers.ModelSerializer):
     """Tiny nested representation used inside loans, fines, reservations, dashboard."""
 
     class Meta:
@@ -137,12 +148,19 @@ class BookSummarySerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class BookListSerializer(serializers.ModelSerializer):
-    """Catalogue rows. Authors and category are one level of nesting, nothing deeper."""
+class BookListSerializer(_CoverMixin, serializers.ModelSerializer):
+    """
+    Catalogue rows. Authors and category are one level of nesting, nothing deeper.
+    `rating_avg`, `rating_count` and `is_favorite` come from queryset annotations (see BookViewSet);
+    without them (a book serialised outside the catalogue) they fall back to null / 0 / false.
+    """
 
     authors = AuthorSerializer(many=True, read_only=True)
     category = CategorySerializer(read_only=True)
     is_available = serializers.SerializerMethodField()
+    rating_avg = serializers.SerializerMethodField()
+    rating_count = serializers.SerializerMethodField()
+    is_favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Book
@@ -159,17 +177,31 @@ class BookListSerializer(serializers.ModelSerializer):
             "available_copies",
             "is_available",
             "is_active",
+            "rating_avg",
+            "rating_count",
+            "is_favorite",
         ]
         read_only_fields = fields
 
     def get_is_available(self, obj) -> bool:
         return obj.available_copies > 0
 
+    def get_rating_avg(self, obj) -> float | None:
+        value = getattr(obj, "rating_avg", None)
+        return round(float(value), 1) if value is not None else None
+
+    def get_rating_count(self, obj) -> int:
+        return getattr(obj, "rating_count", 0) or 0
+
+    def get_is_favorite(self, obj) -> bool:
+        return bool(getattr(obj, "is_favorite", False))
+
 
 class BookDetailSerializer(BookListSerializer):
     class Meta(BookListSerializer.Meta):
         fields = BookListSerializer.Meta.fields + [
             "description",
+            "pages",
             "created_at",
             "updated_at",
         ]
@@ -214,8 +246,15 @@ class BookWriteSerializer(serializers.ModelSerializer):
             "author_ids",
             "description",
             "cover_image",
+            "cover_url",
+            "pages",
             "initial_copies",
         ]
+
+    def validate_cover_url(self, url):
+        if url and not url.startswith("https://"):
+            raise serializers.ValidationError("The cover URL must start with https://.")
+        return url
 
     def validate_cover_image(self, image):
         if image and image.size > MAX_COVER_BYTES:
@@ -233,3 +272,114 @@ class BookWriteSerializer(serializers.ModelSerializer):
                 )
             attrs.pop("initial_copies", None)
         return attrs
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    """
+    Public representation. The reviewer is shown as "First L." (never the e-mail), and
+    `is_mine` lets the page offer edit/delete without comparing ids.
+    """
+
+    reviewer = serializers.SerializerMethodField()
+    is_mine = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Review
+        fields = ["id", "reviewer", "rating", "comment", "created_at", "is_mine"]
+        read_only_fields = fields
+
+    def get_reviewer(self, obj) -> str:
+        first = (obj.user.first_name or "").strip()
+        last = (obj.user.last_name or "").strip()
+        if first and last:
+            return f"{first} {last[0]}."
+        return first or "Reader"
+
+    def get_is_mine(self, obj) -> bool:
+        request = self.context.get("request")
+        return bool(request and request.user.is_authenticated and obj.user_id == request.user.id)
+
+
+class ReviewWriteSerializer(serializers.Serializer):
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(max_length=2000, required=False, allow_blank=True, default="")
+
+
+class RelatedBookSerializer(serializers.Serializer):
+    """One 'read next' suggestion: why it was picked, and the book."""
+
+    reason = serializers.ChoiceField(choices=["readers", "author", "category"])
+    book = BookListSerializer()
+
+
+# --------------------------------------------------------------------------
+# Librarian import (Open Library)
+# --------------------------------------------------------------------------
+
+
+class BookLookupQuerySerializer(serializers.Serializer):
+    """GET /books/lookup/?isbn=... | ?title=...&author=... (at least one of the three)."""
+
+    isbn = serializers.CharField(required=False, allow_blank=True, max_length=40)
+    title = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    author = serializers.CharField(required=False, allow_blank=True, max_length=255)
+
+    def validate(self, attrs):
+        if not any((attrs.get(key) or "").strip() for key in ("isbn", "title", "author")):
+            raise serializers.ValidationError("Give an ISBN, a title or an author to look up.")
+        return attrs
+
+
+class ISBN13Field(ISBNField):
+    """Like ISBNField, but an ISBN-10 is stored (and checked for duplicates) as its ISBN-13."""
+
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        return to_isbn13(value) or value
+
+
+class BookImportSerializer(serializers.Serializer):
+    """POST /books/import/: the candidate the librarian picked, plus category, copies and author nationality."""
+
+    isbn = ISBN13Field(
+        max_length=40,
+        validators=[
+            UniqueValidator(
+                queryset=Book.objects.all(),
+                message="A book with this ISBN already exists.",
+            )
+        ],
+    )
+    title = serializers.CharField(max_length=255)
+    author_names = serializers.ListField(
+        child=serializers.CharField(max_length=255), allow_empty=False, max_length=10
+    )
+    publisher = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    publication_year = serializers.IntegerField(required=False, allow_null=True, default=None)
+    pages = serializers.IntegerField(required=False, allow_null=True, min_value=1, default=None)
+    description = serializers.CharField(required=False, allow_blank=True, default="")
+    cover_url = serializers.URLField(max_length=500, required=False, allow_blank=True, default="")
+    category_id = serializers.PrimaryKeyRelatedField(source="category", queryset=Category.objects.all())
+    copies = serializers.IntegerField(required=False, min_value=0, max_value=500, default=1)
+    author_country = serializers.RegexField(r"^[A-Za-z]{2}$", required=False, allow_blank=True, default="")
+
+    def validate_author_names(self, names):
+        cleaned = [" ".join(n.split()) for n in names if n and n.strip()]
+        if not cleaned:
+            raise serializers.ValidationError("At least one author is required.")
+        return cleaned
+
+    def validate_publication_year(self, year):
+        if year is None:
+            return None
+        if year < 1000 or year > timezone.now().year:
+            return None  # Open Library sometimes returns odd years; an unknown year beats a rejected import
+        return year
+
+    def validate_cover_url(self, url):
+        if url and not url.startswith("https://"):
+            raise serializers.ValidationError("The cover URL must start with https://.")
+        return url
+
+    def validate_author_country(self, code):
+        return code.upper()

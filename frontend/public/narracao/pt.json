@@ -1,0 +1,43 @@
+{
+  "voice": "pt-BR-FranciscaNeural",
+  "texts": [
+    "Chegue mais perto, viajante, e sente-se um pouquinho. Hoje eu vou contar uma lenda muito antiga, que os povos da floresta contam desde antes de existirem livros.",
+    "Dizem que a lua, a quem os indígenas chamavam de Jaci, passeava pelo céu escolhendo moças para levar com ela e transformá-las em estrelas.",
+    "Numa aldeia à beira de um grande rio vivia uma jovem chamada Naiá. Noite após noite, ela olhava para o céu e sonhava em ser uma estrela, ao lado da lua.",
+    "Certa noite, Naiá viu a lua refletida nas águas calmas do lago. Pensou que ela havia descido para buscá-la. Estendeu os braços, correu para a água… e o lago a abraçou para sempre.",
+    "A lua, comovida, não quis deixá-la perdida no fundo do rio. Então a transformou numa estrela diferente de todas as outras: uma estrela das águas.",
+    "É por isso que, até hoje, a vitória-régia abre as suas grandes flores brancas ao cair da noite, e fica rosada ao amanhecer, flutuando sobre o lago como uma estrela que aprendeu a nadar.",
+    "Agora fique quietinho… Se olhar bem para a água, talvez veja uma delas. As estrelas também escrevem versos, sabe? E ainda falta um nesta história: o seu."
+  ],
+  "pause": 1.1,
+  "clips": [
+    {
+      "file": "pt-01.mp3",
+      "seconds": 11.38
+    },
+    {
+      "file": "pt-02.mp3",
+      "seconds": 10.32
+    },
+    {
+      "file": "pt-03.mp3",
+      "seconds": 11.23
+    },
+    {
+      "file": "pt-04.mp3",
+      "seconds": 13.34
+    },
+    {
+      "file": "pt-05.mp3",
+      "seconds": 10.8
+    },
+    {
+      "file": "pt-06.mp3",
+      "seconds": 12.86
+    },
+    {
+      "file": "pt-07.mp3",
+      "seconds": 12.0
+    }
+  ]
+}

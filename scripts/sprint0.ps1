@@ -11,11 +11,14 @@
       powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step frontend
       powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step run   # starts both servers
       powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step demo  # demo accounts + sample loans
+      powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step shelf # Bookshelf novels + covers from Open Library
+      powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step world # famous books of 7 countries + cover clean-up (internet)
+      powershell -ExecutionPolicy Bypass -File scripts\sprint0.ps1 -Step narration # recorded narration of the forest stories (neural voices, internet)
 
   It stops at the first failing step and says which one it was. Details: docs\SPRINT0.md
 #>
 param(
-  [ValidateSet("all", "backend", "frontend", "run", "demo")]
+  [ValidateSet("all", "backend", "frontend", "run", "demo", "shelf", "world", "narration")]
   [string]$Step = "all"
 )
 
@@ -161,6 +164,38 @@ function Invoke-DemoUsers {
   try { Invoke-Native $VenvPython @("manage.py", "seed_demo_users") } finally { Pop-Location }
 }
 
+function Invoke-Shelf {
+  Write-Step "Bookshelf novels and their covers (needs internet for the covers)"
+  if (-not (Test-Path $VenvPython)) { throw "Run the backend step first: scripts\sprint0.ps1 -Step backend" }
+  Import-DotEnv (Join-Path $BackendDir ".env")
+  Push-Location $BackendDir
+  try {
+    Invoke-Native $VenvPython @("manage.py", "migrate", "--noinput")
+    Invoke-Native $VenvPython @("manage.py", "seed_bookshelf")
+    Invoke-Native $VenvPython @("manage.py", "fetch_covers")
+  } finally { Pop-Location }
+}
+
+function Invoke-World {
+  Write-Step "famous books of Sri Lanka, Nepal, Bangladesh, China, Mongolia, Brazil and Japan, then cover clean-up (needs internet)"
+  if (-not (Test-Path $VenvPython)) { throw "Run the backend step first: scripts\sprint0.ps1 -Step backend" }
+  Import-DotEnv (Join-Path $BackendDir ".env")
+  Push-Location $BackendDir
+  try {
+    Invoke-Native $VenvPython @("manage.py", "migrate", "--noinput")
+    Invoke-Native $VenvPython @("manage.py", "seed_famous_books")
+    Invoke-Native $VenvPython @("manage.py", "curate_covers", "--apply")
+  } finally { Pop-Location }
+}
+
+function Invoke-Narration {
+  Write-Step "recorded narration of the forest stories (pt, en, ja) with neural voices (needs internet)"
+  if (-not (Test-Path $VenvPython)) { throw "Run the backend step first: scripts\sprint0.ps1 -Step backend" }
+  Invoke-Native $VenvPython @("-m", "pip", "install", "edge-tts", "mutagen")
+  Invoke-Native $VenvPython @((Join-Path $Root "scripts\narracao.py"))
+  Write-Host "Commit the new files: git add frontend/public/narracao; git commit -m 'feat: narracao gravada'; git push"
+}
+
 function Start-Servers {
   Write-Step "start the backend (http://localhost:8000) and the frontend (http://localhost:5173)"
   if (-not (Test-Path $VenvPython)) { throw "Run the backend step first: scripts\sprint0.ps1 -Step backend" }
@@ -176,6 +211,9 @@ try {
     "frontend" { Test-Prerequisites; Invoke-Frontend }
     "run"      { Start-Servers; return }
     "demo"     { Invoke-DemoUsers; return }
+    "shelf"    { Invoke-Shelf; return }
+    "world"    { Invoke-World; return }
+    "narration" { Invoke-Narration; return }
     default    { Test-Prerequisites; Invoke-Backend; Invoke-Frontend }
   }
   Write-Host ""

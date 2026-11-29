@@ -1,0 +1,43 @@
+{
+  "voice": "en-US-AriaNeural",
+  "texts": [
+    "Come closer, traveller, and sit awhile. Tonight I will tell you an old American tale, the kind folks tell around a fire.",
+    "Long ago, when the land was mostly forest and the roads were mostly dreams, there walked a man called Johnny Appleseed.",
+    "He wore a tin pot for a hat, no shoes on his feet, and he carried a sack full of apple seeds. Nothing else.",
+    "Wherever he went, he stopped, dug a little hole, and planted a seed. People asked him, “Why plant a tree you will never sit under?” And Johnny just smiled. “Someone will,” he said. “Someone always does.”",
+    "The years went by. The wanderer grew old, and the trees grew tall. Every spring the hills filled up with white blossoms, and every autumn, tired travellers found ripe apples along their way.",
+    "Fruit from a stranger who had never met them, and who never asked for anything in return.",
+    "That is the secret of the tale: the kindest things we do are seeds. Now look closely… There is one in your hand tonight. What will you plant?"
+  ],
+  "pause": 1.1,
+  "clips": [
+    {
+      "file": "en-01.mp3",
+      "seconds": 10.01
+    },
+    {
+      "file": "en-02.mp3",
+      "seconds": 8.62
+    },
+    {
+      "file": "en-03.mp3",
+      "seconds": 9.5
+    },
+    {
+      "file": "en-04.mp3",
+      "seconds": 18.19
+    },
+    {
+      "file": "en-05.mp3",
+      "seconds": 15.17
+    },
+    {
+      "file": "en-06.mp3",
+      "seconds": 6.48
+    },
+    {
+      "file": "en-07.mp3",
+      "seconds": 12.48
+    }
+  ]
+}

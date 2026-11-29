@@ -35,7 +35,7 @@ Requirements: Docker with the Compose plugin. The first run creates `.env` and a
 | 4 | `makemigrations core users books loans reservations` | the models are consistent. Generates `0002_initial` for `books` (on top of the hand-written `0001_enable_trigram`) and `0001_initial` for the other apps. The apps are named because makemigrations skips apps without a `migrations` folder |
 | 5 | `migrate` | the schema, including the GIN trigram indexes, is created |
 | 6 | `manage.py check` | settings and URLs are sound |
-| 7 | `seed_categories` | the 8 default shelves exist (safe to repeat) |
+| 7 | `seed_categories` | the 12 default shelves exist (8 on the ground floor, 4 upstairs) (safe to repeat) |
 | 7b | `seed_demo` | 16 demo books with copies, so the shelves show something |
 | 8 | `pytest` | the backend test-suite |
 | 9 | build frontend | `npm ci`/`npm install` works |
@@ -49,6 +49,18 @@ Afterwards: `docker compose up`, then open <http://localhost:5173> (site) and <h
 
 1. Commit the generated `backend/apps/*/migrations/` and `frontend/package-lock.json`.
 2. Create the demo content: categories exist after step 7, books do not yet.
+
+## Famous books of seven countries (`-Step world`, needs internet)
+
+`seed_famous_books` walks `backend/apps/books/famous.py` for Sri Lanka, Nepal, Bangladesh, China, Mongolia, Brazil and Japan in
+order of fame, asks Open Library for each title and keeps the first five **that have a real cover photo**. A book the library
+already has (same ISBN in either form, or the same title by the same author) is ignored. Authors get their nationality, so the books
+show up on the Home globe. Options: `--dry-run`, `--copies N`, `--country JP`.
+
+`curate_covers --apply` then gives every coverless book (or one whose cover link is dead) a cover from Open Library, and removes the
+ones that cannot get one: **deleted** when it never had loans or reservations, otherwise only made inactive, and left alone while
+copies are out on loan. Without `--apply` it only reports. Mongolia may end up with fewer than five: little of its literature has
+covers on Open Library, and the command says so instead of filling the gap with other countries' books.
 
 ## If a step fails
 
