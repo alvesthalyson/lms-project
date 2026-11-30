@@ -183,3 +183,45 @@ describe("outlines", () => {
     expect(shapePoints({ id: "plain", left: 0.1, top: 0.1, width: 0.1, height: 0.1, rotate: 0, skewY: 0 })).toBeNull();
   });
 });
+
+describe("the mood of the rooms", () => {
+  const rect = (b: { left: number; top: number; width: number; height: number }): Shape => [
+    [b.left, b.top],
+    [b.left + b.width, b.top],
+    [b.left + b.width, b.top + b.height],
+    [b.left, b.top + b.height],
+  ];
+
+  it("keeps the cat, the sunbeams and the lights inside the picture", () => {
+    for (const id of ROOM_ORDER) {
+      const a = HOME_ROOMS[id].atmosphere;
+      expect(a, id).toBeDefined();
+      for (const box of [a!.beams, ...(a!.cat ? [a!.cat] : [])]) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.left + box.width).toBeLessThanOrEqual(1);
+        expect(box.top + box.height).toBeLessThanOrEqual(1);
+      }
+      expect(a!.rose.x).toBeGreaterThan(0);
+      expect(a!.rose.x).toBeLessThan(1);
+    }
+  });
+
+  it("puts the cat on the ground floor only, clear of every clickable place", () => {
+    expect(HOME_ROOMS.upstairs.atmosphere?.cat).toBeUndefined();
+    const cat = HOME_ROOMS.library.atmosphere!.cat!;
+    expect(cat.width * HOME_ROOMS.library.aspect).toBeGreaterThan(cat.height); // a cat curled up is wider than tall (in pixels, not in fractions of the picture)
+    for (const [id, hotspot] of everyHotspot()) {
+      if (id !== "library") continue;
+      const shape = hotspot.shape ?? rect(hotspot);
+      expect(shapesOverlap(rect(cat), shape), hotspot.id).toBe(false);
+    }
+  });
+
+  it("rings the round window upstairs exactly where the glass is", () => {
+    const glass = HOME_ROOMS.upstairs.tree!;
+    const rose = HOME_ROOMS.upstairs.atmosphere!.rose;
+    expect(rose.x).toBeCloseTo(glass.left + glass.width / 2, 2);
+    expect(rose.y).toBeCloseTo(glass.top + glass.height / 2, 2);
+  });
+});

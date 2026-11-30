@@ -26,3 +26,8 @@ if (typeof window !== "undefined" && typeof window.localStorage?.getItem !== "fu
   };
   Object.defineProperty(window, "localStorage", { value: memory, configurable: true });
 }
+
+// jsdom does not draw: the particle canvases get "no 2D context" and simply stay empty, without its "not implemented" noise.
+if (typeof HTMLCanvasElement !== "undefined") {
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
+}

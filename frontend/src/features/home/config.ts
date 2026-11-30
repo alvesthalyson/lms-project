@@ -55,6 +55,31 @@ function traced(
   };
 }
 
+/** A box in the picture, as fractions (0..1) of it. */
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Where the mood of the room (festive lights, sunbeams, the cat) goes in each picture. */
+export interface RoomAtmosphere {
+  /** A round window, where the festive lights make a ring: centre and radius, as fractions of the picture's width/height/width. */
+  rose: { x: number; y: number; r: number };
+  /** A string of festive lights hung across the top: start, a point that bends it, end (fractions of the picture). */
+  swag: { from: readonly [number, number]; bend: readonly [number, number]; to: readonly [number, number] };
+  /** Where the sunbeams fall: the dust of the air shows there. */
+  beams: Box;
+  /** The cat, if this room has one. */
+  cat?: Box;
+}
+
+/** A box given in picture pixels. */
+function boxOf(px: { readonly w: number; readonly h: number }, x: number, y: number, w: number, h: number): Box {
+  return { left: x / px.w, top: y / px.h, width: w / px.w, height: h / px.h };
+}
+
 export type RoomId = "library" | "upstairs";
 
 /** A hotspot that takes the visitor to another room (a staircase, a doorway). */
@@ -90,6 +115,8 @@ export interface Room {
   tree?: Hotspot;
   /** The great open book on the desk: the reader's favourites (wish list). */
   favorites?: Hotspot;
+  /** Where the lights, the dust of the sunbeams and the cat go in this picture. */
+  atmosphere?: RoomAtmosphere;
   /** The names are painted in the picture (signs, the open book): the text labels stay invisible (screen readers only). */
   signs?: boolean;
 }
@@ -104,6 +131,12 @@ const LIBRARY: Room = {
   backgroundByLang: { en: "/biblioteca-en.jpg", ja: "/biblioteca-ja.jpg" },
   backgroundDarkByLang: { en: "/biblioteca-noite-en.jpg", ja: "/biblioteca-noite-ja.jpg" },
   aspect: 1850 / 850,
+  atmosphere: {
+    rose: { x: 1050 / 1850, y: 307 / 850, r: 60 / 1850 },
+    swag: { from: [-10 / 1850, 20 / 850], bend: [925 / 1850, 190 / 850], to: [1860 / 1850, 20 / 850] },
+    beams: boxOf(LIBRARY_PX, 870, 190, 420, 400),
+    cat: boxOf(LIBRARY_PX, 820, 733, 170, 94),
+  },
   signs: true,
   shelves: [
     { id: "sign-poesia", category: "poesia", rotate: 0, skewY: 0, ...traced([[152, 175], [239, 199], [239, 278], [152, 260]]) },
@@ -156,6 +189,11 @@ const UPSTAIRS: Room = {
   backgroundDark: "/sala-2-noite.jpg", // counter mode: the same room at night
   backgroundDarkByLang: { en: "/sala-2-noite-en.jpg", ja: "/sala-2-noite-ja.jpg" },
   aspect: 1672 / 941,
+  atmosphere: {
+    rose: { x: 718 / 1672, y: 240 / 941, r: 88 / 1672 },
+    swag: { from: [-10 / 1672, 40 / 941], bend: [836 / 1672, 230 / 941], to: [1682 / 1672, 40 / 941] },
+    beams: boxOf(UPSTAIRS_PX, 520, 330, 380, 310),
+  },
   signs: true,
   // painted category plaques of the second floor (same look as the ground floor): two on the right bookcases, two at the back
   shelves: [

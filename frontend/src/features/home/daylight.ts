@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import type { Theme } from "@/lib/i18n/store";
 
 /**
@@ -57,23 +55,4 @@ export function daylightAt(hour: number, theme: Theme): Daylight {
     phase: phaseAt(h),
     color: `rgba(${Math.round(mix(r0, r1))}, ${Math.round(mix(g0, g1))}, ${Math.round(mix(b0, b1))}, ${alpha.toFixed(3)})`,
   };
-}
-
-const REFRESH_MS = 5 * 60 * 1000;
-
-function hourNow(): number {
-  const now = new Date();
-  return now.getHours() + now.getMinutes() / 60;
-}
-
-/** The light for the reader's local time, refreshed every few minutes (so the room darkens while they read). */
-export function useDaylight(theme: Theme, enabled: boolean): Daylight | null {
-  const [hour, setHour] = useState(hourNow);
-  useEffect(() => {
-    if (!enabled) return;
-    setHour(hourNow());
-    const timer = window.setInterval(() => setHour(hourNow()), REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [enabled]);
-  return enabled ? daylightAt(hour, theme) : null;
 }

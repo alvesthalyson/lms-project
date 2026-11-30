@@ -7,6 +7,8 @@ import { LANGUAGES, LANGUAGE_NAMES, type Lang } from "@/lib/i18n/dictionaries";
 import { usePrefs } from "@/lib/i18n/store";
 import { useT } from "@/lib/i18n/useT";
 
+import { AtmospherePanel } from "../atmosphere/AtmospherePanel";
+
 /** After signing in or registering on the account pages, come back to the library. */
 const BACK_TO_HOME = { from: { pathname: "/" } };
 
@@ -78,6 +80,7 @@ function Preferences() {
       <button type="button" className="hm-pill hm-pill--ghost" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
         {theme === "dark" ? t("prefs.toLight") : t("prefs.toDark")}
       </button>
+      <AtmospherePanel />
       <button
         type="button"
         className="hm-pill hm-pill--ghost hm-sound"

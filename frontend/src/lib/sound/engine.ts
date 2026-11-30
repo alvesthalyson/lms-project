@@ -16,6 +16,8 @@ let ambientWanted = false;
 let ambient: { stop: () => void } | null = null;
 let unlockListening = false;
 let lullabyStop: (() => void) | null = null;
+let rainWanted = false;
+let rain: { stop: () => void } | null = null;
 
 const MASTER_VOLUME = 0.8;
 
@@ -240,6 +242,7 @@ function unlockOnNextGesture(): void {
     if (!c) return;
     void c.resume().then(() => {
       maybeStartAmbient();
+      maybeStartRain();
       if (c.state === "running") {
         document.removeEventListener("pointerdown", wake);
         unlockListening = false;
@@ -261,17 +264,109 @@ export function stopAmbient(): void {
   ambient = null;
 }
 
+// ── rain on the glass: a soft, steady hush under the room tone, while it rains outside the window ──────
+
+function buildRain(c: AudioContext): { stop: () => void } {
+  const source = c.createBufferSource();
+  source.buffer = noiseBuffer(c);
+  source.loop = true;
+  const high = c.createBiquadFilter();
+  high.type = "highpass";
+  high.frequency.value = 700;
+  const low = c.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 5200;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, c.currentTime);
+  gain.gain.linearRampToValueAtTime(0.05, c.currentTime + 1.8); // it begins gently
+  source.connect(high).connect(low).connect(gain).connect(master!);
+  source.start();
+  // here and there a heavier drop on the pane
+  const drops = window.setInterval(() => {
+    const now = context();
+    if (!now || Math.random() > 0.5) return;
+    noiseBurst(now, now.currentTime, rand(0.02, 0.05), "bandpass", rand(2200, 4200), 1400, 1.4, rand(0.02, 0.05), 0.002);
+  }, 260);
+  return {
+    stop: () => {
+      window.clearInterval(drops);
+      const t = c.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0.0001, t + 0.8);
+      source.stop(t + 0.9);
+    },
+  };
+}
+
+function maybeStartRain(): void {
+  if (!rainWanted || rain) return;
+  const c = context();
+  if (!c || c.state !== "running") return;
+  rain = buildRain(c);
+}
+
+/** Rain outside: the hush of it joins the room tone while it rains (only when sound is on). */
+export function setRain(on: boolean): void {
+  rainWanted = on;
+  if (on) {
+    maybeStartRain();
+    return;
+  }
+  rain?.stop();
+  rain = null;
+}
+
+/** A cat purring: a low rumble that swells and fades, with a small "mrrp" at the start. */
+export function purr(): void {
+  const c = context();
+  if (!c || !master) return;
+  const t = c.currentTime;
+  const length = 2.8;
+  const source = c.createBufferSource();
+  source.buffer = noiseBuffer(c);
+  source.loop = true;
+  const low = c.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 240;
+  const body = c.createGain();
+  body.gain.setValueAtTime(0.0001, t);
+  body.gain.linearRampToValueAtTime(0.5, t + 0.5);
+  body.gain.setValueAtTime(0.5, t + length - 1);
+  body.gain.linearRampToValueAtTime(0.0001, t + length);
+  // the purr is a rumble that pulses about 25 times a second
+  const pulse = c.createGain();
+  pulse.gain.value = 0.5;
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 25;
+  const depth = c.createGain();
+  depth.gain.value = 0.5;
+  lfo.connect(depth).connect(pulse.gain);
+  const out = c.createGain();
+  out.gain.value = 0.22;
+  source.connect(low).connect(pulse).connect(body).connect(out).connect(master);
+  source.start(t);
+  lfo.start(t);
+  source.stop(t + length + 0.1);
+  lfo.stop(t + length + 0.1);
+  tone(c, t, 420, 0.16, 0.05, 560, "triangle");
+  tone(c, t + 0.12, 560, 0.18, 0.04, 400, "triangle");
+}
+
 /** The speaker button. Call it from the click so the browser lets the sound start. */
 export function setSoundEnabled(on: boolean): void {
   enabled = on;
   if (!on) {
     ambient?.stop();
     ambient = null;
+    rain?.stop();
+    rain = null;
     lullabyStop?.();
     return;
   }
   context();
   maybeStartAmbient();
+  maybeStartRain();
   unlockOnNextGesture();
 }
 

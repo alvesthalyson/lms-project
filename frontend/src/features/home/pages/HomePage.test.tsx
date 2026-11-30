@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,9 @@ import { listLoans } from "@/features/loans/api";
 import type { Loan } from "@/features/loans/types";
 import { createReservation } from "@/features/reservations/api";
 import { usePrefs } from "@/lib/i18n/store";
+import * as sfx from "@/lib/sound/engine";
+
+import { useScene } from "../atmosphere/scene";
 
 import { HomePage } from "./HomePage";
 
@@ -20,6 +23,8 @@ import { HomePage } from "./HomePage";
 vi.mock("@/features/books/api");
 vi.mock("@/features/reservations/api");
 vi.mock("@/features/loans/api");
+// The real engine, except the two sounds the atmosphere tests listen for.
+vi.mock("@/lib/sound/engine", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sound/engine")>()), purr: vi.fn(), setRain: vi.fn() }));
 
 const POETRY: Category = { id: 3, name: "Poesia", slug: "poesia" };
 
@@ -98,6 +103,9 @@ async function openPoetry() {
 }
 
 beforeEach(() => {
+  useScene.getState().reset();
+  vi.mocked(sfx.purr).mockClear();
+  vi.mocked(sfx.setRain).mockClear();
   vi.mocked(listCategories).mockResolvedValue(pageOf([POETRY]));
   vi.mocked(listBooks).mockResolvedValue(
     pageOf([
@@ -323,6 +331,88 @@ describe("HomePage: the light of the hour", () => {
     await user.click(screen.getByRole("button", { name: "Luz do dia" }));
     expect(overlay()).not.toBeNull();
     expect(window.localStorage.getItem("lms.daylight")).toBe("on");
+  });
+});
+
+describe("HomePage: atmosphere", () => {
+  const openPanel = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole("button", { name: /Atmosfera/ }));
+    return screen.findByRole("dialog", { name: "Atmosfera da biblioteca" });
+  };
+
+  it("dresses the library for the day the presenter picks: Christmas lights, cherry petals, autumn leaves", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    const panel = await openPanel(user);
+
+    await user.click(within(panel).getByRole("button", { name: "Natal" }));
+    expect(screen.getByTestId("festive-lights")).toBeInTheDocument();
+    expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "christmas");
+
+    await user.click(within(panel).getByRole("button", { name: "Cerejeiras" }));
+    expect(screen.queryByTestId("festive-lights")).not.toBeInTheDocument();
+    expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "sakura");
+
+    await user.click(within(panel).getByRole("button", { name: "Verão" }));
+    expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "none");
+
+    await user.click(within(panel).getByRole("button", { name: "Voltar ao normal" }));
+    expect(useScene.getState().day).toBeNull();
+  });
+
+  it("changes the hour of the room too, and goes back to the real clock", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    const panel = await openPanel(user);
+
+    act(() => useScene.getState().setHour(12));
+    await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-phase", "day"));
+    expect(screen.getByTestId("dust")).toBeInTheDocument(); // dust shows in the sunbeams by day
+
+    act(() => useScene.getState().setHour(21));
+    await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-phase", "night"));
+    expect(screen.queryByTestId("dust")).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByRole("button", { name: "Agora" }));
+    expect(useScene.getState().hour).toBeNull();
+  });
+
+  it("shows the chosen weather in the window of the second floor, and the rain is heard", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await user.click((await screen.findAllByRole("button", { name: "Subir ao segundo andar" }))[0]!);
+    const panel = await openPanel(user);
+
+    await user.click(within(panel).getByRole("button", { name: "Chuva" }));
+    expect(document.querySelector(".hm-weather")).toHaveAttribute("data-weather", "rain");
+    expect(sfx.setRain).toHaveBeenLastCalledWith(true);
+
+    await user.click(within(panel).getByRole("button", { name: "Neve" }));
+    expect(document.querySelector(".hm-weather")).toHaveAttribute("data-weather", "snow");
+    expect(sfx.setRain).toHaveBeenLastCalledWith(false);
+  });
+
+  it("has a cat on the ground floor that stretches and purrs when clicked, and none upstairs", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    const cat = await screen.findByRole("button", { name: "O gato da biblioteca" });
+    expect(cat).not.toHaveClass("hm-cat--awake");
+
+    await user.click(cat);
+    expect(sfx.purr).toHaveBeenCalledTimes(1);
+    expect(cat).toHaveClass("hm-cat--awake");
+
+    await user.click((await screen.findAllByRole("button", { name: "Subir ao segundo andar" }))[0]!);
+    expect(screen.queryByRole("button", { name: "O gato da biblioteca" })).not.toBeInTheDocument();
+  });
+
+  it("asks for the real weather only when the reader asks for it", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    const panel = await openPanel(user);
+    expect(useScene.getState().realWeather).toBe(false);
+    await user.click(within(panel).getByRole("checkbox", { name: /clima real/ }));
+    expect(useScene.getState().realWeather).toBe(true);
   });
 });
 

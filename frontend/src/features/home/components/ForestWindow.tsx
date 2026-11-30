@@ -7,6 +7,8 @@ import { useT } from "@/lib/i18n/useT";
 
 import { FOREST, POSTER, TIMES, VIDEO, VIDEO_SECONDS, endDelay, fireflies, paragraphAt, paragraphTimes, scrollKeyframes, scrollSeconds } from "./forestScene";
 import { loadManifest, manifestMatches, narrate, type Manifest } from "./narration";
+import { Particles } from "../atmosphere/Particles";
+import { useSceneClock } from "../atmosphere/scene";
 import { storyFor } from "./stories";
 
 interface ForestWindowProps {
@@ -28,6 +30,7 @@ function vars(values: Record<string, string | number>): CSSProperties {
  */
 export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWindowProps) {
   const { t, lang, catName } = useT();
+  const { event } = useSceneClock(); // the season of the date (the real one, or the one the presenter chose) dresses the forest
   const closeRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -165,6 +168,11 @@ export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWind
       </div>
 
       <video ref={videoRef} className="fw-video" src={VIDEO} poster={POSTER} muted={!sound} playsInline autoPlay preload="auto" aria-hidden tabIndex={-1} onEnded={goLive} onError={goLive} />
+      {live && event !== "none" && (
+        <div className="fw-season" aria-hidden data-event={event}>
+          <Particles kind={event === "sakura" ? "petal" : event === "autumn" ? "leaf" : "snow"} count={event === "autumn" || event === "sakura" ? 30 : 60} scale={1.2} />
+        </div>
+      )}
       <div className="fw-vignette" aria-hidden />
 
       <button ref={closeRef} type="button" className="hm-close fw-close" onClick={onClose} aria-label={t("forest.close")}>

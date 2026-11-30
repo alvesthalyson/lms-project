@@ -220,4 +220,38 @@ describe("rose sound", () => {
     vi.advanceTimersByTime(20000);
     expect(made.oscillators).toBe(count);
   });
+
+  it("plays rain only while it rains and sound is on, and stops it with the sound", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const sfx = await freshEngine();
+
+    sfx.setRain(true); // sound is still off: nothing starts
+    expect(made.sources).toBe(0);
+
+    sfx.setSoundEnabled(true); // ...and when it is turned on, the rain that was wanted starts
+    expect(made.sources).toBe(1);
+    sfx.setRain(true); // asking again does not double it
+    expect(made.sources).toBe(1);
+
+    sfx.setRain(false);
+    sfx.setRain(true);
+    expect(made.sources).toBe(2);
+
+    sfx.setSoundEnabled(false);
+    const count = made.sources;
+    vi.advanceTimersByTime(5000);
+    expect(made.sources).toBe(count); // the drops stopped too
+  });
+
+  it("purrs only when sound is on", async () => {
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const sfx = await freshEngine();
+    sfx.purr();
+    expect(made.contexts).toBe(0);
+    sfx.setSoundEnabled(true);
+    sfx.purr();
+    expect(made.sources).toBeGreaterThan(0);
+    expect(made.oscillators).toBeGreaterThan(0);
+  });
 });

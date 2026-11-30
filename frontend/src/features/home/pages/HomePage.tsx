@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Toaster } from "@/components/Toaster";
@@ -20,7 +20,11 @@ import { AccountBar } from "../components/AccountBar";
 import { PicksReveal, type RevealOrigin } from "../components/PicksReveal";
 import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspector";
 import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
-import { useDaylight } from "../daylight";
+import { Cat } from "../atmosphere/Cat";
+import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
+import { useSceneClock } from "../atmosphere/scene";
+import type { Pointer } from "../atmosphere/particles";
+import { daylightAt } from "../daylight";
 import "../home.css";
 
 /** Position and label tilt of a hotspot, as inline style (percentages of the picture). */
@@ -117,7 +121,23 @@ export function HomePage() {
 
   const theme = usePrefs((s) => s.theme);
   const daylightOn = usePrefs((s) => s.daylight);
-  const light = useDaylight(theme, daylightOn);
+  const clock = useSceneClock(); // the date, hour and weather the room dresses itself for (the real ones unless the presenter chose)
+  const light = daylightOn ? daylightAt(clock.hour, theme) : null;
+  // Rain outside: its hush joins the room tone (not while the tale is told in the forest).
+  const raining = clock.weather === "rain" && !forestOpen;
+  useEffect(() => {
+    sfx.setRain(raining);
+    return () => sfx.setRain(false);
+  }, [raining]);
+  // Where the cursor is over the room (0..1), for the fireflies; kept in a ref so that moving the mouse never re-renders.
+  const pointerRef = useRef<Pointer | null>(null);
+  const trackPointer = (event: PointerEvent<HTMLElement>): void => {
+    const box = event.currentTarget.getBoundingClientRect();
+    pointerRef.current = box.width > 0 ? { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height } : null;
+  };
+  const forgetPointer = (): void => {
+    pointerRef.current = null;
+  };
   const room = HOME_ROOMS[roomId];
   const portalLabel = (to: RoomId): string => t(to === "library" ? "home.down" : "home.up");
   const base = theme === "dark" && room.backgroundDark ? room.backgroundDark : room.background;
@@ -175,8 +195,16 @@ export function HomePage() {
     <main className={signs ? "hm-root hm-root--signs" : "hm-root"}>
       {/* The "cover" box: as large as needed to fill the screen, centred, same aspect as the picture.
           `key` restarts the fade-in when the visitor changes room. */}
-      <div key={room.id} className="hm-room" style={{ backgroundImage: `url(${background})`, "--hm-aspect": room.aspect } as CSSProperties}>
+      <div
+        key={room.id}
+        className="hm-room"
+        style={{ backgroundImage: `url(${background})`, "--hm-aspect": room.aspect } as CSSProperties}
+        onPointerMove={trackPointer}
+        onPointerLeave={forgetPointer}
+      >
+        {room.atmosphere?.cat && <Cat box={room.atmosphere.cat} />}
         {light && <div className="hm-daylight" data-phase={light.phase} style={{ backgroundColor: light.color }} aria-hidden />}
+        <RoomAtmosphereLayer room={room} clock={clock} pointerRef={pointerRef} />
         {placements.map(({ spot, category }) => (
           <SpotButton key={category.id} spot={spot} className={shelfClass} onClick={() => openCategory(category)} haspopup>
             <span className={labelClass}>{catName(category)}</span>
