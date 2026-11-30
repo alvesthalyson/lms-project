@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_COUNT, advance, populate, spawn, twinkle, type Kind } from "./particles";
+import { DEFAULT_COUNT, advance, populate, spawn, twinkle, type Kind } from "./simulation";
 
 /** A repeatable "random": the same numbers every time. */
 function seeded(seed = 7): () => number {

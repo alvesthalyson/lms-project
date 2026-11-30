@@ -23,7 +23,7 @@ import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, typ
 import { Cat } from "../atmosphere/Cat";
 import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
 import { useSceneClock } from "../atmosphere/scene";
-import type { Pointer } from "../atmosphere/particles";
+import type { Pointer } from "../atmosphere/simulation";
 import { daylightAt } from "../daylight";
 import "../home.css";
 
