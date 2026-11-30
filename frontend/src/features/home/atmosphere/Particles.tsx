@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 
-import { DEFAULT_COUNT, advance, populate, twinkle, type Kind, type Particle, type Pointer } from "./particles";
+import { DEFAULT_COUNT, advance, populate, twinkle, type Kind, type Particle, type Pointer } from "./simulation";
 
 interface ParticlesProps {
   kind: Kind;

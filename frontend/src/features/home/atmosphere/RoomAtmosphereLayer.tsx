@@ -5,7 +5,7 @@ import type { Room } from "../config";
 import { FestiveLights } from "./FestiveLights";
 import { boxStyle } from "./geometry";
 import { Particles } from "./Particles";
-import type { Pointer } from "./particles";
+import type { Pointer } from "./simulation";
 import type { SceneClock } from "./scene";
 import { WindowWeather } from "./WindowWeather";
 
