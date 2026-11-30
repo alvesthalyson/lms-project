@@ -61,19 +61,34 @@ docker compose down -v                             # stop AND delete the databas
 
 After changing `package.json`, rebuild the frontend image: `docker compose build frontend` (its `node_modules` live in the image, not in your folder).
 
-## Production-style run
+## Putting it online (Docker, one address, HTTPS)
+
+`docker-compose.prod.yml` turns the stack into something you can publish. Everything is reached through **one address**: a Caddy proxy sends `/api/`, `/admin/` and `/static/` to Django (gunicorn, non-root), `/media/` (uploaded covers) straight from the media volume, and everything else to the built web page (nginx). When the address is a domain, Caddy gets and renews the HTTPS certificate by itself.
+
+A `migrate` step runs before the backend starts, and a `scheduler` container runs `expire_reservations` every 10 minutes and `flushexpiredtokens` once a day, so nothing needs to be scheduled by hand.
+
+**1. Configure** (on the server, in the project folder; Docker Compose >= 2.24):
+
+```bash
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
+
+* `.env`: a strong `POSTGRES_PASSWORD`; `SITE_ADDRESS=biblioteca.example.com` (the domain must already point to the server, and ports 80 and 443 must be open); `VITE_API_URL=/api/v1`.
+* `backend/.env`: `DJANGO_DEBUG=false`; a real `DJANGO_SECRET_KEY` (`python -c "import secrets; print(secrets.token_urlsafe(50))"`); `DJANGO_ALLOWED_HOSTS=biblioteca.example.com`; `CSRF_TRUSTED_ORIGINS=https://biblioteca.example.com`. `CORS_ALLOWED_ORIGINS` is not needed, because the page and the API share the address.
+
+**2. Start**
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm backend python manage.py migrate
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py createsuperuser
 ```
 
-Needs Compose >= 2.24. Before running it:
+Open `https://biblioteca.example.com`. The first start takes a few minutes (it builds both images). Optional, to fill the library with demo books: `... exec backend python manage.py seed_demo`.
 
-* In `backend/.env`: `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` set to your public origins.
-* In `.env`: `VITE_API_URL` is the **public** API URL (it is baked into the bundle at build time) and `FRONTEND_PORT=80`.
-* The images use gunicorn (non-root) and nginx. **TLS and `/media/` (cover images) are not handled**: put a reverse proxy in front, terminate HTTPS there, and route `/media/` to the `media_data` volume. Cookies are `Secure` when `DJANGO_DEBUG=false`, so plain-HTTP testing needs `SECURE_COOKIES=false`.
-* Schedule `python manage.py expire_reservations` (every 10-15 minutes) and `python manage.py flushexpiredtokens` (daily).
+**To try it on your own machine first**, leave `SITE_ADDRESS` empty (plain HTTP on port 80), set `SECURE_COOKIES=false` in `backend/.env` (the cookies are `Secure` otherwise) and open `http://localhost`.
+
+**Updating**: `git pull`, then the same `up -d --build` (migrations run by themselves). **Backup**: the data lives in two volumes, `postgres_data` (the database) and `media_data` (covers); `docker compose exec db pg_dump -U lms lms > backup.sql` is the simplest database copy. `docker compose down -v` deletes them.
 
 ## Troubleshooting
 

@@ -1,0 +1,22 @@
+# One public address for everything. Caddy gets the HTTPS certificate by itself when SITE_ADDRESS is a domain
+# (e.g. biblioteca.example.com); with the default ":80" it serves plain HTTP, which is what you want to try it locally.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# The API, the Django admin, its static files and the health check: Django (gunicorn).
+	@django path /api/* /admin/* /static/* /healthz/
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	# Cover images the librarians upload: straight from the media volume.
+	handle /media/* {
+		root * /srv
+		file_server
+	}
+
+	# Everything else is the web page (the built React app, served by nginx in the frontend container).
+	handle {
+		reverse_proxy frontend:80
+	}
+}
