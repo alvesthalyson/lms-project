@@ -243,15 +243,4 @@ describe("rose sound", () => {
     vi.advanceTimersByTime(5000);
     expect(made.sources).toBe(count); // the drops stopped too
   });
-
-  it("purrs only when sound is on", async () => {
-    vi.stubGlobal("AudioContext", FakeAudioContext);
-    const sfx = await freshEngine();
-    sfx.purr();
-    expect(made.contexts).toBe(0);
-    sfx.setSoundEnabled(true);
-    sfx.purr();
-    expect(made.sources).toBeGreaterThan(0);
-    expect(made.oscillators).toBeGreaterThan(0);
-  });
 });

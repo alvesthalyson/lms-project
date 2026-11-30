@@ -317,42 +317,6 @@ export function setRain(on: boolean): void {
   rain = null;
 }
 
-/** A cat purring: a low rumble that swells and fades, with a small "mrrp" at the start. */
-export function purr(): void {
-  const c = context();
-  if (!c || !master) return;
-  const t = c.currentTime;
-  const length = 2.8;
-  const source = c.createBufferSource();
-  source.buffer = noiseBuffer(c);
-  source.loop = true;
-  const low = c.createBiquadFilter();
-  low.type = "lowpass";
-  low.frequency.value = 240;
-  const body = c.createGain();
-  body.gain.setValueAtTime(0.0001, t);
-  body.gain.linearRampToValueAtTime(0.5, t + 0.5);
-  body.gain.setValueAtTime(0.5, t + length - 1);
-  body.gain.linearRampToValueAtTime(0.0001, t + length);
-  // the purr is a rumble that pulses about 25 times a second
-  const pulse = c.createGain();
-  pulse.gain.value = 0.5;
-  const lfo = c.createOscillator();
-  lfo.frequency.value = 25;
-  const depth = c.createGain();
-  depth.gain.value = 0.5;
-  lfo.connect(depth).connect(pulse.gain);
-  const out = c.createGain();
-  out.gain.value = 0.22;
-  source.connect(low).connect(pulse).connect(body).connect(out).connect(master);
-  source.start(t);
-  lfo.start(t);
-  source.stop(t + length + 0.1);
-  lfo.stop(t + length + 0.1);
-  tone(c, t, 420, 0.16, 0.05, 560, "triangle");
-  tone(c, t + 0.12, 560, 0.18, 0.04, 400, "triangle");
-}
-
 /** The speaker button. Call it from the click so the browser lets the sound start. */
 export function setSoundEnabled(on: boolean): void {
   enabled = on;

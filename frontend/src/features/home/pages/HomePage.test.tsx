@@ -24,7 +24,7 @@ vi.mock("@/features/books/api");
 vi.mock("@/features/reservations/api");
 vi.mock("@/features/loans/api");
 // The real engine, except the two sounds the atmosphere tests listen for.
-vi.mock("@/lib/sound/engine", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sound/engine")>()), purr: vi.fn(), setRain: vi.fn() }));
+vi.mock("@/lib/sound/engine", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sound/engine")>()), setRain: vi.fn() }));
 
 const POETRY: Category = { id: 3, name: "Poesia", slug: "poesia" };
 
@@ -104,7 +104,6 @@ async function openPoetry() {
 
 beforeEach(() => {
   useScene.getState().reset();
-  vi.mocked(sfx.purr).mockClear();
   vi.mocked(sfx.setRain).mockClear();
   vi.mocked(listCategories).mockResolvedValue(pageOf([POETRY]));
   vi.mocked(listBooks).mockResolvedValue(
@@ -392,18 +391,30 @@ describe("HomePage: atmosphere", () => {
     expect(sfx.setRain).toHaveBeenLastCalledWith(false);
   });
 
-  it("has a cat on the ground floor that stretches and purrs when clicked, and none upstairs", async () => {
+  it("shows the weather also in the arched window at the back of the ground floor", async () => {
     const user = userEvent.setup();
     renderHome();
-    const cat = await screen.findByRole("button", { name: "O gato da biblioteca" });
-    expect(cat).not.toHaveClass("hm-cat--awake");
+    const panel = await openPanel(user);
+    await user.click(within(panel).getByRole("button", { name: "Chuva" }));
+    const windows = document.querySelectorAll(".hm-weather");
+    expect(windows).toHaveLength(1); // the ground floor has only the arched window; the round one is upstairs
+    expect(windows[0]).toHaveAttribute("data-weather", "rain");
+  });
 
-    await user.click(cat);
-    expect(sfx.purr).toHaveBeenCalledTimes(1);
-    expect(cat).toHaveClass("hm-cat--awake");
-
-    await user.click((await screen.findAllByRole("button", { name: "Subir ao segundo andar" }))[0]!);
-    expect(screen.queryByRole("button", { name: "O gato da biblioteca" })).not.toBeInTheDocument();
+  it("gives the whole room the light of the season, so summer and winter differ inside too", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await screen.findAllByRole("button", { name: "Subir ao segundo andar" });
+    const grade = () => document.querySelector(".hm-grade");
+    act(() => useScene.getState().setDay("2026-07-15"));
+    await waitFor(() => expect(grade()).toHaveAttribute("data-season", "summer"));
+    act(() => useScene.getState().setDay("2026-02-01"));
+    await waitFor(() => expect(grade()).toHaveAttribute("data-season", "winter"));
+    act(() => useScene.getState().setDay("2026-12-24"));
+    await waitFor(() => expect(grade()).toHaveAttribute("data-season", "winter"));
+    act(() => useScene.getState().setDay("2026-04-10"));
+    await waitFor(() => expect(grade()).toHaveAttribute("data-season", "spring"));
+    void user;
   });
 
   it("asks for the real weather only when the reader asks for it", async () => {

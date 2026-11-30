@@ -20,7 +20,6 @@ import { AccountBar } from "../components/AccountBar";
 import { PicksReveal, type RevealOrigin } from "../components/PicksReveal";
 import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspector";
 import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
-import { Cat } from "../atmosphere/Cat";
 import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
 import { useSceneClock } from "../atmosphere/scene";
 import type { Pointer } from "../atmosphere/simulation";
@@ -216,7 +215,6 @@ export function HomePage() {
         onPointerMove={trackPointer}
         onPointerLeave={forgetPointer}
       >
-        {room.atmosphere?.cat && <Cat box={room.atmosphere.cat} />}
         {light && <div className="hm-daylight" data-phase={light.phase} style={{ backgroundColor: light.color }} aria-hidden />}
         <RoomAtmosphereLayer room={room} clock={clock} pointerRef={pointerRef} />
         {placements.map(({ spot, category }) => (

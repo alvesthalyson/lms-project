@@ -15,6 +15,14 @@ interface RoomAtmosphereLayerProps {
   pointerRef: MutableRefObject<Pointer | null>;
 }
 
+/** The look the whole room takes on with the season: Christmas and winter are cold, April is pink, autumn amber, the rest summer. */
+function seasonOf(event: SceneClock["event"]): "winter" | "spring" | "autumn" | "summer" {
+  if (event === "christmas" || event === "winter") return "winter";
+  if (event === "sakura") return "spring";
+  if (event === "autumn") return "autumn";
+  return "summer";
+}
+
 /**
  * Everything that floats or glows over the painted room, in one layer that takes no clicks: the weather in the
  * window, the lights of Christmas, cherry petals and autumn leaves, the dust in the sunbeams and, as the day ends,
@@ -28,7 +36,11 @@ export function RoomAtmosphereLayer({ room, clock, pointerRef }: RoomAtmosphereL
 
   return (
     <div className="hm-atmo-layer" aria-hidden data-event={clock.event} data-phase={phase}>
-      {room.tree && <WindowWeather spot={room.tree} weather={clock.weather} night={phase === "night" || phase === "dusk"} />}
+      <div className="hm-grade" data-season={seasonOf(clock.event)} />
+
+      {[room.tree, atmosphere?.glass].map(
+        (spot) => spot && <WindowWeather key={spot.id} spot={spot} weather={clock.weather} night={phase === "night" || phase === "dusk"} />,
+      )}
 
       {atmosphere && sunny && (
         <div className="hm-motes" style={{ ...boxStyle(atmosphere.beams) }} data-testid="dust">

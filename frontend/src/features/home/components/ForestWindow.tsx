@@ -30,7 +30,7 @@ function vars(values: Record<string, string | number>): CSSProperties {
  */
 export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWindowProps) {
   const { t, lang, catName } = useT();
-  const { event } = useSceneClock(); // the season of the date (the real one, or the one the presenter chose) dresses the forest
+  const { event, weather } = useSceneClock(); // the weather (real or chosen) falls in the forest; the season of the date adds petals or leaves
   const closeRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -168,9 +168,12 @@ export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWind
       </div>
 
       <video ref={videoRef} className="fw-video" src={VIDEO} poster={POSTER} muted={!sound} playsInline autoPlay preload="auto" aria-hidden tabIndex={-1} onEnded={goLive} onError={goLive} />
-      {live && event !== "none" && (
-        <div className="fw-season" aria-hidden data-event={event}>
-          <Particles kind={event === "sakura" ? "petal" : event === "autumn" ? "leaf" : "snow"} count={event === "autumn" || event === "sakura" ? 30 : 60} scale={1.2} />
+      {live && (weather !== "clear" || event === "sakura" || event === "autumn") && (
+        <div className="fw-season" aria-hidden data-event={event} data-weather={weather}>
+          {weather === "rain" && <Particles kind="rain" count={110} scale={1.6} />}
+          {weather === "snow" && <Particles kind="snow" count={60} scale={1.2} />}
+          {weather !== "rain" && weather !== "snow" && event === "sakura" && <Particles kind="petal" count={30} scale={1.2} />}
+          {weather !== "rain" && weather !== "snow" && event === "autumn" && <Particles kind="leaf" count={30} scale={1.2} />}
         </div>
       )}
       <div className="fw-vignette" aria-hidden />

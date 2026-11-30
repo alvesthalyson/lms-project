@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Category } from "@/features/books/types";
+import { useScene } from "@/features/home/atmosphere/scene";
 import { usePrefs } from "@/lib/i18n/store";
 
 import { ForestWindow } from "./ForestWindow";
@@ -22,6 +23,7 @@ function show(categories: Category[], props: Partial<{ onOpenCategory: (c: Categ
 afterEach(() => {
   vi.useRealTimers();
   usePrefs.setState({ lang: "pt", sound: false });
+  useScene.getState().reset();
   vi.unstubAllGlobals();
 });
 
@@ -39,6 +41,23 @@ describe("ForestWindow", () => {
     // the film is above the forest, so that it can fade out into it
     const order = [...container.querySelector(".fw-backdrop")!.children].map((el) => el.className);
     expect(order.indexOf("fw-video")).toBeGreaterThan(order.indexOf("fw-forest"));
+  });
+
+  it("lets the weather chosen for the Home fall in the forest: rain is rain, snow is snow, and winter alone is not snow", () => {
+    const live = (weather: "clear" | "rain" | "snow", day: string) => {
+      act(() => {
+        useScene.getState().setDay(day);
+        useScene.getState().setWeather(weather);
+      });
+      const view = show([POETRY]);
+      fireEvent.error(view.container.querySelector("video")!);
+      const season = view.container.querySelector(".fw-season");
+      view.unmount();
+      return season;
+    };
+    expect(live("rain", "2026-01-20")).toHaveAttribute("data-weather", "rain"); // in the middle of winter
+    expect(live("snow", "2026-07-15")).toHaveAttribute("data-weather", "snow");
+    expect(live("clear", "2026-01-20")).toBeNull();
   });
 
   it("goes live when the film ends, when it fails to play, and after a while if it stalls", () => {

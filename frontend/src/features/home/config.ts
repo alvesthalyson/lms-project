@@ -63,7 +63,7 @@ export interface Box {
   height: number;
 }
 
-/** Where the mood of the room (festive lights, sunbeams, the cat) goes in each picture. */
+/** Where the mood of the room (festive lights, sunbeams, weather in the glass) goes in each picture. */
 export interface RoomAtmosphere {
   /** A round window, where the festive lights make a ring: centre and radius, as fractions of the picture's width/height/width. */
   rose: { x: number; y: number; r: number };
@@ -71,8 +71,8 @@ export interface RoomAtmosphere {
   swag: { from: readonly [number, number]; bend: readonly [number, number]; to: readonly [number, number] };
   /** Where the sunbeams fall: the dust of the air shows there. */
   beams: Box;
-  /** The cat, if this room has one. */
-  cat?: Box;
+  /** The window at the back where the weather shows, when it is not the `tree` window (the ground floor's arched window). */
+  glass?: Hotspot;
 }
 
 /** A box given in picture pixels. */
@@ -117,7 +117,7 @@ export interface Room {
   tree?: Hotspot;
   /** The great open book on the desk: the reader's favourites (wish list). */
   favorites?: Hotspot;
-  /** Where the lights, the dust of the sunbeams and the cat go in this picture. */
+  /** Where the lights, the dust of the sunbeams and the weather in the window go in this picture. */
   atmosphere?: RoomAtmosphere;
   /** The names are painted in the picture (signs, the open book): the text labels stay invisible (screen readers only). */
   signs?: boolean;
@@ -137,7 +137,7 @@ const LIBRARY: Room = {
     rose: { x: 1050 / 1850, y: 307 / 850, r: 60 / 1850 },
     swag: { from: [-10 / 1850, 20 / 850], bend: [925 / 1850, 190 / 850], to: [1860 / 1850, 20 / 850] },
     beams: boxOf(LIBRARY_PX, 870, 190, 420, 400),
-    cat: boxOf(LIBRARY_PX, 820, 733, 170, 94),
+    glass: { id: "back-window", rotate: 0, skewY: 0, ...traced([[962, 350], [964, 308], [975, 278], [992, 255], [1015, 238], [1050, 224], [1085, 238], [1108, 255], [1125, 278], [1136, 308], [1138, 350], [1100, 364], [1000, 364]], LIBRARY_PX) },
   },
   signs: true,
   shelves: [
