@@ -25,6 +25,8 @@ import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
 import { useSceneClock } from "../atmosphere/scene";
 import type { Pointer } from "../atmosphere/particles";
 import { daylightAt } from "../daylight";
+import { eraQuery, type Era } from "../time/eras";
+import { TimeSphereDialog } from "../time/TimeSphereDialog";
 import "../home.css";
 
 /** Position and label tilt of a hotspot, as inline style (percentages of the picture). */
@@ -92,6 +94,8 @@ export function HomePage() {
   const closeGlobe = useCallback(() => setGlobeOpen(false), []);
   const [forestOpen, setForestOpen] = useState(false);
   const closeForest = useCallback(() => setForestOpen(false), []);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const closeTime = useCallback(() => setTimeOpen(false), []);
   const [hourglassOpen, setHourglassOpen] = useState(false);
   const closeHourglass = useCallback(() => setHourglassOpen(false), []);
   // A country was chosen on the globe: close it and open the shelf with that country's books.
@@ -153,6 +157,16 @@ export function HomePage() {
   const openCategory = (category: Category): void => {
     sfx.openShelf();
     setOpen({ title: catName(category), kicker: t("home.shelfKicker"), query: { category: category.id, page_size: 50, ordering: "title" } });
+  };
+  // The sphere of time chose an era: close it and open the shelf with the books published then.
+  const pickEraShelf = (era: Era, range: string): void => {
+    setTimeOpen(false);
+    sfx.openShelf();
+    setOpen({ title: t("time.shelfTitle", { range }), kicker: t("time.kicker"), query: { ...eraQuery(era), page_size: 50, ordering: "title" } });
+  };
+  const openTime = (): void => {
+    sfx.globeOpen();
+    setTimeOpen(true);
   };
   const openGlobe = (): void => {
     sfx.globeOpen();
@@ -221,6 +235,10 @@ export function HomePage() {
           <SpotButton spot={room.globe} className={shelfClass} onClick={openGlobe} ariaLabel={t("globe.open")} haspopup />
         )}
 
+        {room.armillary && (
+          <SpotButton spot={room.armillary} className={shelfClass} onClick={openTime} ariaLabel={t("armillary.open")} haspopup />
+        )}
+
         {room.tree && <SpotButton spot={room.tree} className={shelfClass} onClick={openForest} ariaLabel={t("forest.open")} haspopup />}
 
         {room.favorites && (
@@ -273,6 +291,11 @@ export function HomePage() {
             🌍 {t("globe.open")}
           </button>
         )}
+        {room.armillary && (
+          <button type="button" className="hm-pill" onClick={openTime} aria-haspopup="dialog">
+            🔭 {t("time.kicker")}
+          </button>
+        )}
         {room.tree && (
           <button type="button" className="hm-pill" onClick={openForest} aria-haspopup="dialog">
             🌲 {t("forest.title")}
@@ -304,6 +327,7 @@ export function HomePage() {
       {open && <ShelfInspector target={open} onClose={close} />}
       {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} />}
       {hourglassOpen && <HourglassDialog onClose={closeHourglass} />}
+      {timeOpen && <TimeSphereDialog onClose={closeTime} onPick={pickEraShelf} />}
       {globeOpen && <GlobeDialog onClose={closeGlobe} onPick={pickCountry} />}
       {/* The Home lives outside AppLayout, so it brings its own toasts (reservation results, errors). */}
       <Toaster />

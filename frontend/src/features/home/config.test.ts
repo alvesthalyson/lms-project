@@ -5,7 +5,7 @@ import { categoryKey, HOME_ROOMS, placeCategories, shapePoints, ROOM_ORDER, type
 function everyHotspot(): Array<[string, Hotspot]> {
   return ROOM_ORDER.flatMap((id) => {
     const room = HOME_ROOMS[id];
-    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : [])].map((h): [string, Hotspot] => [id, h]);
+    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : []), ...(room.armillary ? [room.armillary] : [])].map((h): [string, Hotspot] => [id, h]);
   });
 }
 
@@ -223,5 +223,17 @@ describe("the mood of the rooms", () => {
     const rose = HOME_ROOMS.upstairs.atmosphere!.rose;
     expect(rose.x).toBeCloseTo(glass.left + glass.width / 2, 2);
     expect(rose.y).toBeCloseTo(glass.top + glass.height / 2, 2);
+  });
+});
+
+describe("the armillary sphere", () => {
+  it("is upstairs, round-ish, and clear of every other clickable place", () => {
+    expect(HOME_ROOMS.library.armillary).toBeUndefined();
+    const sphere = HOME_ROOMS.upstairs.armillary!;
+    expect(sphere.shape!.length).toBeGreaterThan(8);
+    for (const [id, hotspot] of everyHotspot()) {
+      if (id !== "upstairs" || hotspot.id === sphere.id) continue;
+      expect(shapesOverlap(sphere.shape!, hotspot.shape ?? [[hotspot.left, hotspot.top], [hotspot.left + hotspot.width, hotspot.top], [hotspot.left + hotspot.width, hotspot.top + hotspot.height], [hotspot.left, hotspot.top + hotspot.height]]), hotspot.id).toBe(false);
+    }
   });
 });

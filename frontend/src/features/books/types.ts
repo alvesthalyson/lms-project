@@ -57,6 +57,9 @@ export interface BookListParams {
   favorite?: boolean;
   /** Books by an author of this nationality (ISO alpha-2). */
   author_country?: string;
+  /** Published in this year or later / in this year or earlier. */
+  year_from?: number;
+  year_to?: number;
   ordering?: BookOrdering;
   page?: number;
   page_size?: number;

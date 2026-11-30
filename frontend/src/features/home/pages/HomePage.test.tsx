@@ -416,6 +416,25 @@ describe("HomePage: atmosphere", () => {
   });
 });
 
+describe("HomePage: the sphere of time", () => {
+  it("opens from the armillary sphere on the second floor only, and its era opens the shelf of those years", async () => {
+    vi.mocked(listBooks).mockImplementation((params) =>
+      Promise.resolve(pageOf(params.year_from === 1950 && params.year_to === 1999 ? [book({ id: 7, title: "Grande Sertão: Veredas", publication_year: 1956 })] : [])),
+    );
+    const user = userEvent.setup();
+    renderHome();
+    expect(screen.queryByRole("button", { name: "Abrir a esfera do tempo" })).not.toBeInTheDocument(); // not on the ground floor
+
+    await user.click((await screen.findAllByRole("button", { name: "Subir ao segundo andar" }))[0]!);
+    await user.click((await screen.findAllByRole("button", { name: "Abrir a esfera do tempo" }))[0]!);
+    const dialog = await screen.findByRole("dialog", { name: "Uma viagem no tempo" });
+
+    await user.click(await within(dialog).findByRole("button", { name: /1950–1999/ }));
+    expect(await screen.findByRole("dialog", { name: /Livros de 1950–1999/ })).toBeInTheDocument();
+    expect(vi.mocked(listBooks)).toHaveBeenCalledWith(expect.objectContaining({ year_from: 1950, year_to: 1999, ordering: "title" }), expect.anything());
+  });
+});
+
 describe("HomePage: the hourglass", () => {
   function loan(id: number, title: string, due: string, status: Loan["status"], overdueDays = 0): Loan {
     return {

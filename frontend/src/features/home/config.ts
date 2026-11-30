@@ -109,6 +109,8 @@ export interface Room {
   picks?: Hotspot;
   /** The old globe of the ground floor: opens the globe ("Literary journey"). */
   globe?: Hotspot;
+  /** The armillary sphere: lets the reader travel to an era of books. */
+  armillary?: Hotspot;
   /** The hourglass: opens the reader's loans and when each is due. */
   hourglass?: Hotspot;
   /** The stained-glass tree at the back: opens the oak of categories. */
@@ -207,6 +209,8 @@ const UPSTAIRS: Room = {
   // the open book of constellations on the desk: the reader's own favourites, spread open
   favorites: { id: "favorites-book", rotate: 0, skewY: 0, ...traced([[1080, 728], [1105, 708], [1147, 680], [1180, 665], [1203, 663], [1263, 668], [1287, 665], [1370, 670], [1387, 675], [1403, 692], [1390, 703], [1357, 750], [1348, 755], [1300, 745], [1223, 739], [1193, 736], [1137, 730], [1083, 732]], UPSTAIRS_PX) },
   // the round stained-glass window with the tree of life at the back of the hall: a tree of glass, a leaf for each category
+  // the golden armillary sphere on the desk at the right: it picks an era of books (traced on the 1672x941 picture)
+  armillary: { id: "armillary-sphere", rotate: 0, skewY: 0, ...traced([[1527, 441], [1550, 446], [1568, 458], [1580, 478], [1584, 500], [1579, 522], [1566, 540], [1550, 552], [1548, 565], [1556, 574], [1560, 582], [1500, 584], [1500, 574], [1507, 565], [1505, 552], [1489, 540], [1476, 522], [1471, 500], [1475, 478], [1487, 458], [1505, 446]], UPSTAIRS_PX) },
   tree: { id: "tree-window", rotate: 0, skewY: 0, ...traced([[800, 240], [797, 261], [789, 281], [776, 298], [759, 311], [739, 319], [718, 322], [697, 319], [677, 311], [660, 298], [647, 281], [639, 261], [636, 240], [639, 219], [647, 199], [660, 182], [677, 169], [697, 161], [718, 158], [739, 161], [759, 169], [776, 182], [789, 199], [797, 219]], UPSTAIRS_PX) },
   portals: [
     // the steps that go down through the round stairwell in the floor: the way back down (clickable along the outline drawn by hand on the 1672x941 picture)
