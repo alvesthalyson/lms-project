@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Paginated } from "@/api/types";
 import { AuthContext, type AuthContextValue } from "@/features/auth/AuthContext";
@@ -295,6 +295,34 @@ describe("HomePage: sound", () => {
     await user.click(screen.getByRole("button", { name: "Desligar o som" }));
     expect(usePrefs.getState().sound).toBe(false);
     expect(window.localStorage.getItem("lms.sound")).toBe("off");
+  });
+});
+
+describe("HomePage: the light of the hour", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    usePrefs.setState({ daylight: true });
+  });
+
+  const overlay = (): Element | null => document.querySelector(".hm-daylight");
+
+  it("lays the light of the reader's time of day over the room, and lets them switch it off and on", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 10, 30, 18, 30) }); // 18:30: dusk begins
+    usePrefs.setState({ daylight: true });
+    const user = userEvent.setup({ advanceTimers: () => undefined });
+    renderHome();
+
+    await screen.findByRole("button", { name: "Luz do dia" });
+    expect(overlay()).toHaveAttribute("data-phase", "dusk");
+
+    await user.click(screen.getByRole("button", { name: "Luz do dia" }));
+    expect(overlay()).toBeNull();
+    expect(usePrefs.getState().daylight).toBe(false);
+    expect(window.localStorage.getItem("lms.daylight")).toBe("off");
+
+    await user.click(screen.getByRole("button", { name: "Luz do dia" }));
+    expect(overlay()).not.toBeNull();
+    expect(window.localStorage.getItem("lms.daylight")).toBe("on");
   });
 });
 

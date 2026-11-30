@@ -20,6 +20,7 @@ import { AccountBar } from "../components/AccountBar";
 import { PicksReveal, type RevealOrigin } from "../components/PicksReveal";
 import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspector";
 import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
+import { useDaylight } from "../daylight";
 import "../home.css";
 
 /** Position and label tilt of a hotspot, as inline style (percentages of the picture). */
@@ -115,6 +116,8 @@ export function HomePage() {
   }, [hasWindow]);
 
   const theme = usePrefs((s) => s.theme);
+  const daylightOn = usePrefs((s) => s.daylight);
+  const light = useDaylight(theme, daylightOn);
   const room = HOME_ROOMS[roomId];
   const portalLabel = (to: RoomId): string => t(to === "library" ? "home.down" : "home.up");
   const base = theme === "dark" && room.backgroundDark ? room.backgroundDark : room.background;
@@ -173,6 +176,7 @@ export function HomePage() {
       {/* The "cover" box: as large as needed to fill the screen, centred, same aspect as the picture.
           `key` restarts the fade-in when the visitor changes room. */}
       <div key={room.id} className="hm-room" style={{ backgroundImage: `url(${background})`, "--hm-aspect": room.aspect } as CSSProperties}>
+        {light && <div className="hm-daylight" data-phase={light.phase} style={{ backgroundColor: light.color }} aria-hidden />}
         {placements.map(({ spot, category }) => (
           <SpotButton key={category.id} spot={spot} className={shelfClass} onClick={() => openCategory(category)} haspopup>
             <span className={labelClass}>{catName(category)}</span>

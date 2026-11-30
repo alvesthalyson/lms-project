@@ -12,6 +12,7 @@ export const pt = {
   "prefs.language": "Idioma",
   "prefs.toLight": "Tema claro",
   "prefs.toDark": "Tema escuro",
+  "prefs.daylight": "Luz do dia",
   "prefs.soundOn": "Ligar o som",
   "prefs.soundOff": "Desligar o som",
 
@@ -160,6 +161,7 @@ const en: Dictionary = {
   "prefs.language": "Language",
   "prefs.toLight": "Light theme",
   "prefs.toDark": "Dark theme",
+  "prefs.daylight": "Daylight",
   "prefs.soundOn": "Turn sound on",
   "prefs.soundOff": "Turn sound off",
 
@@ -305,6 +307,7 @@ const ja: Dictionary = {
   "prefs.language": "言語",
   "prefs.toLight": "ライトテーマ",
   "prefs.toDark": "ダークテーマ",
+  "prefs.daylight": "時刻の光",
   "prefs.soundOn": "サウンドをオン",
   "prefs.soundOff": "サウンドをオフ",
 

@@ -14,6 +14,8 @@
   background-repeat: no-repeat;
 }
 @keyframes hm-room-in { from { opacity: 0; } to { opacity: 1; } }
+/* The light of the hour: one colour multiplied over the painting; it changes slowly while the reader reads. */
+.hm-daylight { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: background-color 4s ease; }
 .hm-empty { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-style: italic; color: #ffe8b0; text-shadow: 0 2px 8px #000; }
 .hm-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); pointer-events: none; }
 .hm-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.62) 100%); }

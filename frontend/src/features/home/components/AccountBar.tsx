@@ -70,11 +70,23 @@ function Preferences() {
   const setTheme = usePrefs((s) => s.setTheme);
   const sound = usePrefs((s) => s.sound);
   const setSound = usePrefs((s) => s.setSound);
+  const daylight = usePrefs((s) => s.daylight);
+  const setDaylight = usePrefs((s) => s.setDaylight);
   return (
     <>
       <LanguagePicker lang={lang} label={t("prefs.language")} onPick={setLang} />
       <button type="button" className="hm-pill hm-pill--ghost" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
         {theme === "dark" ? t("prefs.toLight") : t("prefs.toDark")}
+      </button>
+      <button
+        type="button"
+        className="hm-pill hm-pill--ghost hm-sound"
+        aria-label={t("prefs.daylight")}
+        title={t("prefs.daylight")}
+        aria-pressed={daylight}
+        onClick={() => setDaylight(!daylight)}
+      >
+        <span aria-hidden>{daylight ? "🌇" : "🌑"}</span>
       </button>
       <button
         type="button"

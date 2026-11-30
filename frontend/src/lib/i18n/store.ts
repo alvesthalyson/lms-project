@@ -9,6 +9,7 @@ export type Theme = "dark" | "light";
 const LANG_KEY = "lms.lang";
 const THEME_KEY = "lms.theme";
 const SOUND_KEY = "lms.sound";
+const DAYLIGHT_KEY = "lms.daylight";
 
 function read(key: string): string | null {
   try {
@@ -42,6 +43,11 @@ export function initialSound(): boolean {
   return read(SOUND_KEY) === "on";
 }
 
+/** On unless the reader switched the daylight of the Home off before. */
+export function initialDaylight(): boolean {
+  return read(DAYLIGHT_KEY) !== "off";
+}
+
 function applyToDocument(lang: Lang, theme: Theme): void {
   if (typeof document === "undefined") return;
   document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
@@ -52,15 +58,19 @@ interface PrefsState {
   lang: Lang;
   theme: Theme;
   sound: boolean;
+  /** The Home's light follows the time of day. */
+  daylight: boolean;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
   setSound: (on: boolean) => void;
+  setDaylight: (on: boolean) => void;
 }
 
 export const usePrefs = create<PrefsState>()((set, get) => ({
   lang: initialLang(),
   theme: initialTheme(),
   sound: initialSound(),
+  daylight: initialDaylight(),
   setLang: (lang) => {
     write(LANG_KEY, lang);
     set({ lang });
@@ -70,6 +80,10 @@ export const usePrefs = create<PrefsState>()((set, get) => ({
     write(THEME_KEY, theme);
     set({ theme });
     applyToDocument(get().lang, theme);
+  },
+  setDaylight: (on) => {
+    write(DAYLIGHT_KEY, on ? "on" : "off");
+    set({ daylight: on });
   },
   setSound: (on) => {
     write(SOUND_KEY, on ? "on" : "off");
