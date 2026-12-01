@@ -57,7 +57,9 @@ describe("ForestWindow", () => {
     };
     expect(live("rain", "2026-01-20")).toHaveAttribute("data-weather", "rain"); // in the middle of winter
     expect(live("snow", "2026-07-15")).toHaveAttribute("data-weather", "snow");
-    expect(live("clear", "2026-01-20")).toBeNull();
+    const clearWinter = live("clear", "2026-01-20")!; // the winter look is there, but nothing falls
+    expect(clearWinter).toHaveAttribute("data-weather", "clear");
+    expect(clearWinter.querySelector("canvas")).toBeNull();
   });
 
   it("dresses the forest for the season like the library: a colour for the whole scene, bats at Halloween, fireworks in August", () => {

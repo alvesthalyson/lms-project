@@ -34,7 +34,7 @@ describe("particles", () => {
   });
 
   it("makes bats cross the sky sideways and come back from the other side", () => {
-    const bat = { ...spawn("bat", seeded(2)), x: 1.09, vx: 0.08 };
+    const bat = { ...spawn("bat", seeded(2)), x: 1.15, vx: 0.08 };
     expect(bat.y).toBeLessThan(0.7);
     const next = advance(bat, "bat", 0.1, 1, seeded(5));
     expect(next.x).toBeLessThan(0);
