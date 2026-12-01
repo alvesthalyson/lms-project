@@ -178,7 +178,7 @@ export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWind
           {weather !== "rain" && weather !== "snow" && event === "sakura" && <Particles kind="petal" count={30} scale={1.2} />}
           {weather !== "rain" && weather !== "snow" && event === "autumn" && <Particles kind="leaf" count={30} scale={1.2} />}
           {event === "halloween" && <Particles kind="bat" count={6} scale={1.6} />}
-          {event === "hanabi" && weather !== "rain" && <Fireworks scale={1.4} />}
+          {event === "hanabi" && weather !== "rain" && <Fireworks wide scale={1.6} />}
         </div>
       )}
       <div className="fw-vignette" aria-hidden />

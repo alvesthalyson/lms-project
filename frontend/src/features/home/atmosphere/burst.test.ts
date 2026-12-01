@@ -20,6 +20,14 @@ describe("fireworks", () => {
     expect(Math.max(...burst.sparks.map((s) => s.vy))).toBeGreaterThan(0);
   });
 
+  it("can burst wide and big to fill a whole room, and remembers where it burst", () => {
+    const rng = seeded();
+    const wide = Array.from({ length: 30 }, () => launch(rng, true));
+    expect(Math.min(...wide.map((x) => x.x))).toBeLessThan(0.3);
+    expect(Math.max(...wide.map((x) => x.x))).toBeGreaterThan(0.7);
+    for (const burst of wide) expect(burst.sparks[0]).toMatchObject({ x: burst.x, y: burst.y });
+  });
+
   it("flies out, slows down and falls", () => {
     const first = launch(seeded());
     let burst = first;

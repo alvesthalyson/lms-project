@@ -589,7 +589,8 @@
 .hm-grade[data-season="summer"] { background: rgba(255, 186, 80, 0.42); mix-blend-mode: color; }
 .hm-grade[data-season="autumn"] { background: rgba(226, 118, 38, 0.42); mix-blend-mode: color; }
 .hm-grade[data-season="spring"] { background: rgba(255, 170, 205, 0.34); mix-blend-mode: color; }
-.hm-grade[data-season="hanabi"] { background: rgba(110, 100, 215, 0.46); mix-blend-mode: color; }
+.hm-grade[data-season="hanabi"] { background: radial-gradient(ellipse at 50% 30%, rgba(255, 226, 170, 0.5), rgba(255, 196, 130, 0.3)); mix-blend-mode: screen; animation: hm-glow 2.8s ease-in-out infinite; } /* a festival summer evening: the room is bright and warm, pulsing with the fireworks */
+@keyframes hm-glow { 50% { opacity: 0.72; } }
 .hm-grade[data-season="halloween"] { background: rgba(150, 72, 205, 0.44); mix-blend-mode: color; }
 
 /* the presenter's panel */
@@ -631,7 +632,7 @@
 .fw-grade[data-season="summer"] { background: rgba(255, 186, 80, 0.3); mix-blend-mode: color; }
 .fw-grade[data-season="autumn"] { background: rgba(226, 118, 38, 0.42); mix-blend-mode: color; }
 .fw-grade[data-season="spring"] { background: rgba(255, 170, 205, 0.34); mix-blend-mode: color; }
-.fw-grade[data-season="hanabi"] { background: rgba(110, 100, 215, 0.46); mix-blend-mode: color; }
+.fw-grade[data-season="hanabi"] { background: rgba(255, 190, 130, 0.3); mix-blend-mode: screen; }
 .fw-grade[data-season="halloween"] { background: rgba(150, 72, 205, 0.44); mix-blend-mode: color; }
 .fw-season { position: absolute; inset: 0; pointer-events: none; z-index: 1; transition: background 1.2s ease; }
 .fw-season[data-weather="rain"] { background: rgba(20, 38, 70, 0.4); }
@@ -641,6 +642,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-weather-sun, .hm-weather-drips, .hm-bulb { animation: none; }
   .hm-weather, .hm-grade, .fw-season { transition: none; }
+  .hm-grade { animation: none !important; }
 }
 
 /* ═════ the sphere of time ═════ */

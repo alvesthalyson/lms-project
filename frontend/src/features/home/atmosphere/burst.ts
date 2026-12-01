@@ -10,6 +10,9 @@ export interface Spark {
 }
 
 export interface Burst {
+  /** Where it burst (0..1 of the area), for the flash of light. */
+  x: number;
+  y: number;
   sparks: Spark[];
   /** Seconds since it burst. */
   age: number;
@@ -25,17 +28,17 @@ const DRAG = 1.6;
 
 export type Rng = () => number;
 
-/** A new burst somewhere in the upper part of the area. */
-export function launch(rng: Rng = Math.random): Burst {
-  const x = 0.15 + rng() * 0.7;
-  const y = 0.12 + rng() * 0.36;
-  const power = 0.22 + rng() * 0.16;
+/** A new burst somewhere in the upper part of the area (`wide`: over almost all of it, and bigger, for the whole room). */
+export function launch(rng: Rng = Math.random, wide = false): Burst {
+  const x = wide ? 0.06 + rng() * 0.88 : 0.15 + rng() * 0.7;
+  const y = wide ? 0.08 + rng() * 0.5 : 0.12 + rng() * 0.36;
+  const power = (wide ? 0.3 : 0.22) + rng() * 0.16;
   const sparks = Array.from({ length: SPARKS }, (_, i) => {
     const angle = (i / SPARKS) * Math.PI * 2 + rng() * 0.2;
     const speed = power * (0.7 + rng() * 0.3);
     return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
   });
-  return { sparks, age: 0, hue: Math.floor(rng() * 360) };
+  return { x, y, sparks, age: 0, hue: Math.floor(rng() * 360) };
 }
 
 export function stepBurst(burst: Burst, dt: number): Burst {

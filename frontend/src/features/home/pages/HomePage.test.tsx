@@ -424,6 +424,8 @@ describe("HomePage: atmosphere", () => {
     await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "hanabi"));
     expect(document.querySelector(".hm-grade")).toHaveAttribute("data-season", "hanabi");
     expect(document.querySelector(".hm-weather--hanabi")).not.toBeNull(); // fireworks in the round window
+    expect(screen.getByTestId("festive-lights")).toHaveAttribute("data-style", "hanabi"); // paper lanterns
+    expect(document.querySelectorAll(".hm-atmo-layer canvas").length).toBeGreaterThanOrEqual(2); // fireworks over the whole room, and in the window
     act(() => useScene.getState().setDay("2026-10-31"));
     await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "halloween"));
     expect(document.querySelector(".hm-grade")).toHaveAttribute("data-season", "halloween");

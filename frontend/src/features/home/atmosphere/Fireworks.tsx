@@ -6,8 +6,8 @@ function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Hanabi: fireworks bursting in the sky of the (positioned) parent. Takes no clicks, pauses with the page, and is still for readers who asked for less motion. */
-export function Fireworks({ scale = 1 }: { scale?: number }) {
+/** Hanabi: fireworks bursting in the sky of the (positioned) parent (`wide`: many, big, over the whole area, each lighting it up at the bang). Takes no clicks, pauses with the page, and is still for readers who asked for less motion. */
+export function Fireworks({ scale = 1, wide = false }: { scale?: number; wide?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function Fireworks({ scale = 1 }: { scale?: number }) {
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
     observer?.observe(canvas);
 
-    let bursts: Burst[] = [launch()];
+    let bursts: Burst[] = wide ? [launch(Math.random, true), launch(Math.random, true)] : [launch()];
     let wait = 0.5;
     let frame = 0;
     let last = performance.now();
@@ -45,14 +45,25 @@ export function Fireworks({ scale = 1 }: { scale?: number }) {
       last = now;
       wait -= dt;
       if (wait <= 0) {
-        bursts.push(launch());
-        wait = 0.7 + Math.random() * 0.9;
+        bursts.push(launch(Math.random, wide));
+        wait = wide ? 0.25 + Math.random() * 0.55 : 0.7 + Math.random() * 0.9;
       }
       bursts = bursts.map((b) => stepBurst(b, dt)).filter((b) => !isOver(b));
       ctx.clearRect(0, 0, w, h);
       const unit = Math.max(1.2, (w / 1000) * 2.2 * scale);
       for (const b of bursts) {
         const a = brightness(b);
+        if (wide && b.age < 0.45) {
+          // the flash of the bang lights up the air around it
+          const r = Math.max(w, h) * 0.34;
+          const flash = ctx.createRadialGradient(b.x * w, b.y * h, 0, b.x * w, b.y * h, r);
+          flash.addColorStop(0, `hsla(${b.hue}, 100%, 78%, ${((1 - b.age / 0.45) * 0.5).toFixed(3)})`);
+          flash.addColorStop(1, `hsla(${b.hue}, 100%, 70%, 0)`);
+          ctx.fillStyle = flash;
+          ctx.beginPath();
+          ctx.arc(b.x * w, b.y * h, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
         for (const s of b.sparks) {
           ctx.fillStyle = `hsla(${b.hue}, 95%, 68%, ${a.toFixed(3)})`;
           ctx.beginPath();
@@ -66,7 +77,7 @@ export function Fireworks({ scale = 1 }: { scale?: number }) {
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
     };
-  }, [scale]);
+  }, [scale, wide]);
 
   return <canvas ref={canvasRef} className="hm-particles" aria-hidden />;
 }

@@ -3,6 +3,7 @@ import type { MutableRefObject } from "react";
 import { phaseAt } from "../daylight";
 import type { Room } from "../config";
 import { FestiveLights } from "./FestiveLights";
+import { Fireworks } from "./Fireworks";
 import { boxStyle } from "./geometry";
 import { Particles } from "./Particles";
 import { seasonOf } from "./season";
@@ -44,7 +45,9 @@ export function RoomAtmosphereLayer({ room, clock, pointerRef }: RoomAtmosphereL
       {clock.event === "sakura" && <Particles kind="petal" count={40} scale={2} className="hm-season" />}
       {clock.event === "autumn" && <Particles kind="leaf" count={26} scale={2.3} className="hm-season" />}
       {clock.event === "christmas" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} />}
-      {clock.event === "halloween" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} halloween />}
+      {clock.event === "halloween" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} look="halloween" />}
+      {clock.event === "hanabi" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} look="hanabi" />}
+      {clock.event === "hanabi" && clock.weather !== "rain" && <Fireworks wide scale={1.6} />}
       {clock.event === "halloween" && <Particles kind="bat" count={5} scale={2.6} className="hm-season" />}
 
       {evening && <Particles kind="firefly" count={20} scale={1} pointerRef={pointerRef} className="hm-season" />}
