@@ -60,6 +60,27 @@ describe("ForestWindow", () => {
     expect(live("clear", "2026-01-20")).toBeNull();
   });
 
+  it("dresses the forest for the season like the library: a colour for the whole scene, bats at Halloween, fireworks in August", () => {
+    const live = (day: string) => {
+      act(() => {
+        useScene.getState().setDay(day);
+        useScene.getState().setWeather("clear");
+      });
+      const view = show([POETRY]);
+      fireEvent.error(view.container.querySelector("video")!);
+      const grade = view.container.querySelector(".fw-grade")?.getAttribute("data-season");
+      const festival = view.container.querySelector(".fw-season")?.getAttribute("data-event") ?? null;
+      view.unmount();
+      return [grade, festival];
+    };
+    expect(live("2026-07-15")).toEqual(["summer", null]);
+    expect(live("2026-01-20")).toEqual(["winter", "winter"]);
+    expect(live("2026-04-05")).toEqual(["spring", "sakura"]);
+    expect(live("2026-08-15")).toEqual(["hanabi", "hanabi"]);
+    expect(live("2026-10-31")).toEqual(["halloween", "halloween"]);
+    expect(live("2026-11-10")).toEqual(["autumn", "autumn"]);
+  });
+
   it("goes live when the film ends, when it fails to play, and after a while if it stalls", () => {
     vi.useFakeTimers();
     const first = show([POETRY]);

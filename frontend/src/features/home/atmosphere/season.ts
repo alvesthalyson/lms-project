@@ -1,8 +1,8 @@
 /**
  * The calendar of the library: which season or festivity the date is in. The Home dresses itself for it (lights at
- * Christmas, cherry petals in spring, falling leaves in autumn) and the forest of the tale follows.
+ * Christmas, cherry petals in spring, fireworks in August, bats at Halloween, falling leaves in autumn) and the forest of the tale follows.
  */
-export type Event = "christmas" | "winter" | "sakura" | "autumn" | "none";
+export type Event = "christmas" | "winter" | "sakura" | "hanabi" | "halloween" | "autumn" | "none";
 
 /** Month (1-12) and day of a date, as one comparable number: 1224 is the 24th of December. */
 function md(date: Date): number {
@@ -14,8 +14,20 @@ export function eventOn(date: Date): Event {
   if (d >= 1201 || d <= 106) return "christmas"; // 1 Dec - 6 Jan
   if (d <= 228) return "winter";
   if (d >= 320 && d <= 425) return "sakura";
-  if (d >= 1001) return "autumn"; // 1 Oct - 30 Nov
+  if (d >= 801 && d <= 831) return "hanabi"; // all of August: the fireworks festivals
+  if (d >= 1001 && d <= 1031) return "halloween"; // all of October
+  if (d >= 1101) return "autumn"; // 1 - 30 Nov
   return "none";
+}
+
+/** The look the whole scene takes on with the date: the room inside and the forest of the tale. */
+export type Season = "winter" | "spring" | "summer" | "hanabi" | "halloween" | "autumn";
+
+export function seasonOf(event: Event): Season {
+  if (event === "christmas" || event === "winter") return "winter";
+  if (event === "sakura") return "spring";
+  if (event === "none") return "summer";
+  return event;
 }
 
 /** A date typed in the panel (`YYYY-MM-DD`) as a local date at noon; null when it is not a date. */
@@ -37,7 +49,9 @@ export const PRESET_DAYS: Readonly<Record<Exclude<Event, "none"> | "summer", rea
   christmas: [12, 24],
   winter: [1, 20],
   sakura: [4, 5],
-  autumn: [10, 20],
+  hanabi: [8, 15],
+  halloween: [10, 31],
+  autumn: [11, 10],
   summer: [7, 15],
 };
 

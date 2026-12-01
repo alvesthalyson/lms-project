@@ -3,7 +3,7 @@
  * light and fireflies. This file is only the simulation (positions and speeds in 0..1 of the area they live in), so
  * it is easy to test; Particles.tsx draws it.
  */
-export type Kind = "rain" | "snow" | "petal" | "leaf" | "dust" | "firefly";
+export type Kind = "rain" | "snow" | "petal" | "leaf" | "dust" | "firefly" | "bat";
 
 export interface Particle {
   x: number;
@@ -24,7 +24,7 @@ export interface Particle {
 export type Rng = () => number;
 
 /** How many of each fill an area, by default (they scale with the area when drawn). */
-export const DEFAULT_COUNT: Readonly<Record<Kind, number>> = { rain: 90, snow: 70, petal: 26, leaf: 20, dust: 38, firefly: 22 };
+export const DEFAULT_COUNT: Readonly<Record<Kind, number>> = { rain: 90, snow: 70, petal: 26, leaf: 20, dust: 38, firefly: 22, bat: 6 };
 
 const rand = (rng: Rng, a: number, b: number): number => a + (b - a) * rng();
 
@@ -43,6 +43,8 @@ export function spawn(kind: Kind, rng: Rng = Math.random, anywhere = true): Part
       return { ...base, vx: rand(rng, -0.006, 0.006), vy: rand(rng, -0.012, 0.004), size: rand(rng, 0.4, 1.1) };
     case "firefly":
       return { ...base, vx: rand(rng, -0.02, 0.02), vy: rand(rng, -0.02, 0.02), size: rand(rng, 0.7, 1.3) };
+    case "bat": // a bat crosses the sky, left to right or right to left, on a wavy path in the upper part
+      return { ...base, y: rand(rng, 0.08, 0.6), vx: (rng() < 0.5 ? -1 : 1) * rand(rng, 0.05, 0.1), vy: 0, size: rand(rng, 0.8, 1.4) };
   }
 }
 
@@ -77,6 +79,9 @@ export function advance(p: Particle, kind: Kind, dt: number, t: number, rng: Rng
       x += Math.sin(t * 0.5 + p.phase) * 0.004 * dt * 10;
       y += Math.cos(t * 0.37 + p.phase) * 0.003 * dt * 10;
       break;
+    case "bat":
+      y += Math.sin(t * 1.7 + p.phase) * 0.02 * dt * 10;
+      break;
     case "firefly": {
       vx += Math.sin(t * 0.7 + p.phase * 3) * 0.05 * dt;
       vy += Math.cos(t * 0.6 + p.phase * 2) * 0.05 * dt;
@@ -105,7 +110,10 @@ export function advance(p: Particle, kind: Kind, dt: number, t: number, rng: Rng
   y += vy * dt;
 
   // wrap around
-  if (kind === "firefly" || kind === "dust") {
+  if (kind === "bat") {
+    x = ((x + 0.1) % 1.2 + 1.2) % 1.2 - 0.1; // it leaves on one side and comes back from the other
+    y = Math.min(0.9, Math.max(0.03, y));
+  } else if (kind === "firefly" || kind === "dust") {
     x = ((x % 1) + 1) % 1;
     y = ((y % 1) + 1) % 1;
   } else if (y > 1.05 || x > 1.1 || x < -0.1) {

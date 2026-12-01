@@ -417,6 +417,19 @@ describe("HomePage: atmosphere", () => {
     void user;
   });
 
+  it("dresses the library for August (hanabi) and October (Halloween)", async () => {
+    renderHome();
+    await screen.findAllByRole("button", { name: "Subir ao segundo andar" });
+    act(() => useScene.getState().setDay("2026-08-15"));
+    await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "hanabi"));
+    expect(document.querySelector(".hm-grade")).toHaveAttribute("data-season", "hanabi");
+    expect(document.querySelector(".hm-weather--hanabi")).not.toBeNull(); // fireworks in the round window
+    act(() => useScene.getState().setDay("2026-10-31"));
+    await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "halloween"));
+    expect(document.querySelector(".hm-grade")).toHaveAttribute("data-season", "halloween");
+    expect(screen.getByTestId("festive-lights")).toHaveAttribute("data-style", "halloween");
+  });
+
   it("asks for the real weather only when the reader asks for it", async () => {
     const user = userEvent.setup();
     renderHome();

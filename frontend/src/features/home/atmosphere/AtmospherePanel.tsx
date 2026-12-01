@@ -12,7 +12,9 @@ const LOOKS: ReadonlyArray<{ kind: keyof typeof PRESET_DAYS; key: Key }> = [
   { kind: "winter", key: "atmo.winter" },
   { kind: "sakura", key: "atmo.sakura" },
   { kind: "summer", key: "atmo.summer" },
+  { kind: "hanabi", key: "atmo.hanabi" },
   { kind: "autumn", key: "atmo.autumn" },
+  { kind: "halloween", key: "atmo.halloween" },
 ];
 
 const WEATHERS: ReadonlyArray<{ value: WeatherChoice; key: Key }> = [

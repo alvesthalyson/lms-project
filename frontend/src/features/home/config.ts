@@ -71,7 +71,7 @@ export interface RoomAtmosphere {
   swag: { from: readonly [number, number]; bend: readonly [number, number]; to: readonly [number, number] };
   /** Where the sunbeams fall: the dust of the air shows there. */
   beams: Box;
-  /** The window at the back where the weather shows, when it is not the `tree` window (the ground floor's arched window). */
+  /** The round window at the back of the ground floor, where the weather shows (upstairs it is the round `tree` window). */
   glass?: Hotspot;
 }
 
@@ -137,7 +137,7 @@ const LIBRARY: Room = {
     rose: { x: 1050 / 1850, y: 307 / 850, r: 60 / 1850 },
     swag: { from: [-10 / 1850, 20 / 850], bend: [925 / 1850, 190 / 850], to: [1860 / 1850, 20 / 850] },
     beams: boxOf(LIBRARY_PX, 870, 190, 420, 400),
-    glass: { id: "back-window", rotate: 0, skewY: 0, ...traced([[962, 350], [964, 308], [975, 278], [992, 255], [1015, 238], [1050, 224], [1085, 238], [1108, 255], [1125, 278], [1136, 308], [1138, 350], [1100, 364], [1000, 364]], LIBRARY_PX) },
+    glass: { id: "back-window", rotate: 0, skewY: 0, ...traced([[1105, 307], [1103, 321], [1098, 334], [1089, 346], [1078, 355], [1064, 360], [1050, 362], [1036, 360], [1022, 355], [1011, 346], [1002, 334], [997, 321], [995, 307], [997, 293], [1002, 280], [1011, 268], [1022, 259], [1036, 254], [1050, 252], [1064, 254], [1078, 259], [1089, 268], [1098, 280], [1103, 293]], LIBRARY_PX) },
   },
   signs: true,
   shelves: [

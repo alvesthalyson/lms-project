@@ -17,7 +17,7 @@ export function weatherFromCode(code: number): Weather {
 /** What the window shows when nothing says otherwise: the weather the season usually brings. */
 export function usualWeather(event: Event): Weather {
   if (event === "christmas" || event === "winter") return "snow";
-  if (event === "autumn") return "cloudy";
+  if (event === "autumn" || event === "halloween") return "cloudy";
   return "clear";
 }
 

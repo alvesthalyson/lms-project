@@ -8,7 +8,9 @@ import { useT } from "@/lib/i18n/useT";
 import { FOREST, POSTER, TIMES, VIDEO, VIDEO_SECONDS, endDelay, fireflies, paragraphAt, paragraphTimes, scrollKeyframes, scrollSeconds } from "./forestScene";
 import { loadManifest, manifestMatches, narrate, type Manifest } from "./narration";
 import { Particles } from "../atmosphere/Particles";
+import { Fireworks } from "../atmosphere/Fireworks";
 import { useSceneClock } from "../atmosphere/scene";
+import { seasonOf } from "../atmosphere/season";
 import { storyFor } from "./stories";
 
 interface ForestWindowProps {
@@ -168,12 +170,15 @@ export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWind
       </div>
 
       <video ref={videoRef} className="fw-video" src={VIDEO} poster={POSTER} muted={!sound} playsInline autoPlay preload="auto" aria-hidden tabIndex={-1} onEnded={goLive} onError={goLive} />
-      {live && (weather !== "clear" || event === "sakura" || event === "autumn") && (
+      {live && <div className="fw-grade" aria-hidden data-season={seasonOf(event)} />}
+      {live && (weather !== "clear" || event !== "none") && (
         <div className="fw-season" aria-hidden data-event={event} data-weather={weather}>
           {weather === "rain" && <Particles kind="rain" count={110} scale={1.6} />}
           {weather === "snow" && <Particles kind="snow" count={60} scale={1.2} />}
           {weather !== "rain" && weather !== "snow" && event === "sakura" && <Particles kind="petal" count={30} scale={1.2} />}
           {weather !== "rain" && weather !== "snow" && event === "autumn" && <Particles kind="leaf" count={30} scale={1.2} />}
+          {event === "halloween" && <Particles kind="bat" count={6} scale={1.6} />}
+          {event === "hanabi" && weather !== "rain" && <Fireworks scale={1.4} />}
         </div>
       )}
       <div className="fw-vignette" aria-hidden />

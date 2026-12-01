@@ -69,6 +69,24 @@ function draw(ctx: CanvasRenderingContext2D, kind: Kind, list: readonly Particle
         ctx.fill();
         break;
       }
+      case "bat": {
+        const flap = Math.sin(t * 11 + p.phase * 5); // the wings beat
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(p.vx < 0 ? -1 : 1, 1);
+        ctx.fillStyle = "rgba(18, 8, 28, 0.92)";
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.2);
+        ctx.quadraticCurveTo(s * 4, -s * (3.5 + 3 * flap), s * 8, -s * (1 + 2 * flap));
+        ctx.quadraticCurveTo(s * 5.5, s * 0.6, s * 4, s * 1.2);
+        ctx.quadraticCurveTo(s * 2, s * 0.2, 0, s * 2.2);
+        ctx.quadraticCurveTo(-s * 2, s * 0.2, -s * 4, s * 1.2);
+        ctx.quadraticCurveTo(-s * 5.5, s * 0.6, -s * 8, -s * (1 + 2 * flap));
+        ctx.quadraticCurveTo(-s * 4, -s * (3.5 + 3 * flap), 0, -s * 1.2);
+        ctx.fill();
+        ctx.restore();
+        break;
+      }
       case "firefly": {
         const a = 0.25 + 0.75 * twinkle(p, t);
         const r = s * 7;

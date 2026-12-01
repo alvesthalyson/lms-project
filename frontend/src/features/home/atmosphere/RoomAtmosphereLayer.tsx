@@ -5,6 +5,7 @@ import type { Room } from "../config";
 import { FestiveLights } from "./FestiveLights";
 import { boxStyle } from "./geometry";
 import { Particles } from "./Particles";
+import { seasonOf } from "./season";
 import type { Pointer } from "./simulation";
 import type { SceneClock } from "./scene";
 import { WindowWeather } from "./WindowWeather";
@@ -15,17 +16,9 @@ interface RoomAtmosphereLayerProps {
   pointerRef: MutableRefObject<Pointer | null>;
 }
 
-/** The look the whole room takes on with the season: Christmas and winter are cold, April is pink, autumn amber, the rest summer. */
-function seasonOf(event: SceneClock["event"]): "winter" | "spring" | "autumn" | "summer" {
-  if (event === "christmas" || event === "winter") return "winter";
-  if (event === "sakura") return "spring";
-  if (event === "autumn") return "autumn";
-  return "summer";
-}
-
 /**
  * Everything that floats or glows over the painted room, in one layer that takes no clicks: the weather in the
- * window, the lights of Christmas, cherry petals and autumn leaves, the dust in the sunbeams and, as the day ends,
+ * window, the lights of Christmas, cherry petals, autumn leaves, Halloween bats, the dust in the sunbeams and, as the day ends,
  * fireflies that follow the cursor. What shows depends on the (real or chosen) date, hour and weather.
  */
 export function RoomAtmosphereLayer({ room, clock, pointerRef }: RoomAtmosphereLayerProps) {
@@ -39,7 +32,7 @@ export function RoomAtmosphereLayer({ room, clock, pointerRef }: RoomAtmosphereL
       <div className="hm-grade" data-season={seasonOf(clock.event)} />
 
       {[room.tree, atmosphere?.glass].map(
-        (spot) => spot && <WindowWeather key={spot.id} spot={spot} weather={clock.weather} night={phase === "night" || phase === "dusk"} />,
+        (spot) => spot && <WindowWeather key={spot.id} spot={spot} weather={clock.weather} event={clock.event} night={phase === "night" || phase === "dusk"} />,
       )}
 
       {atmosphere && sunny && (
@@ -51,6 +44,8 @@ export function RoomAtmosphereLayer({ room, clock, pointerRef }: RoomAtmosphereL
       {clock.event === "sakura" && <Particles kind="petal" count={40} scale={2} className="hm-season" />}
       {clock.event === "autumn" && <Particles kind="leaf" count={26} scale={2.3} className="hm-season" />}
       {clock.event === "christmas" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} />}
+      {clock.event === "halloween" && atmosphere && <FestiveLights atmosphere={atmosphere} aspect={room.aspect} halloween />}
+      {clock.event === "halloween" && <Particles kind="bat" count={5} scale={2.6} className="hm-season" />}
 
       {evening && <Particles kind="firefly" count={20} scale={1} pointerRef={pointerRef} className="hm-season" />}
     </div>

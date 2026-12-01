@@ -18,6 +18,8 @@ describe("resolveWeather", () => {
     expect(resolveWeather("auto", null, "christmas")).toBe("snow");
     expect(resolveWeather("auto", null, "none")).toBe("clear");
     expect(usualWeather("autumn")).toBe("cloudy");
+    expect(usualWeather("halloween")).toBe("cloudy");
+    expect(usualWeather("hanabi")).toBe("clear");
   });
 });
 

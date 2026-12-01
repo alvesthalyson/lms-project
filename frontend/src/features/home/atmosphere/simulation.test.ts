@@ -11,7 +11,7 @@ function seeded(seed = 7): () => number {
   };
 }
 
-const KINDS: Kind[] = ["rain", "snow", "petal", "leaf", "dust", "firefly"];
+const KINDS: Kind[] = ["rain", "snow", "petal", "leaf", "dust", "firefly", "bat"];
 
 describe("particles", () => {
   it("fills an area with the default amount of each kind, all inside it", () => {
@@ -31,6 +31,14 @@ describe("particles", () => {
     const rng = seeded(3);
     expect(spawn("rain", rng).vy).toBeGreaterThan(spawn("snow", rng).vy * 5);
     expect(spawn("petal", rng).vx).toBeGreaterThan(0);
+  });
+
+  it("makes bats cross the sky sideways and come back from the other side", () => {
+    const bat = { ...spawn("bat", seeded(2)), x: 1.09, vx: 0.08 };
+    expect(bat.y).toBeLessThan(0.7);
+    const next = advance(bat, "bat", 0.1, 1, seeded(5));
+    expect(next.x).toBeLessThan(0);
+    expect(next.x).toBeGreaterThanOrEqual(-0.1);
   });
 
   it("brings a particle that fell out of the area back in at the top", () => {
