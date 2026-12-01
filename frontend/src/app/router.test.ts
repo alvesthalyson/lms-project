@@ -19,7 +19,7 @@ describe("route table", () => {
 
   it("downloads every other screen only when someone goes there", () => {
     for (const path of ["entrada", "hall", "shelf/:slug", "login", "register", "books", "loans", "reservations", "fines", "dashboard"]) {
-      const route = routes.find((r) => r.path === path);
+      const route = routes.find((r) => r.path === path || r.path === `/${path}`); // the front doors are written with a leading slash
       expect(route, path).toBeDefined();
       expect(typeof route!.lazy, path).toBe("function");
     }
