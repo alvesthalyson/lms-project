@@ -1,20 +1,17 @@
+import type { ComponentType } from "react";
 import { Navigate, createBrowserRouter } from "react-router-dom";
 
-import { AppLayout } from "@/components/layout/AppLayout";
 import { STAFF_ROLES } from "@/features/auth/access";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
-import { LoginPage } from "@/features/auth/pages/LoginPage";
-import { RegisterPage } from "@/features/auth/pages/RegisterPage";
-import { BooksListPage } from "@/features/books/pages/BooksListPage";
 import { HomePage } from "@/features/home/pages/HomePage";
-import { LibraryEntrance } from "@/features/library/components/LibraryEntrance";
-import { LibraryLayout } from "@/features/library/components/LibraryLayout";
-import { HallPage } from "@/features/library/pages/HallPage";
-import { ShelfPage } from "@/features/library/pages/ShelfPage";
-import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
-import { FinesPage } from "@/features/fines/pages/FinesPage";
-import { LoansPage } from "@/features/loans/pages/LoansPage";
-import { ReservationsPage } from "@/features/reservations/pages/ReservationsPage";
+
+/**
+ * A route whose screen is downloaded only when someone goes there, so the Home (the front door) opens without the
+ * catalogue, the loans, the dashboard... in its first download.
+ */
+const screen = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => ({
+  lazy: async () => ({ Component: (await load())[name] }),
+});
 
 /**
  * Route table. `/` is the Library entrance; `/hall` and `/shelf/:slug` are the public browsing experience. The catalogue is public (the API allows anonymous reads); anything
@@ -25,33 +22,33 @@ export const router = createBrowserRouter([
   // Home: the point-and-click reading room, full screen, outside every layout.
   { path: "/", element: <HomePage /> },
   // The earlier "lit nook" entrance, kept as an alternative front door.
-  { path: "/entrada", element: <LibraryEntrance /> },
+  { path: "/entrada", ...screen(() => import("@/features/library/components/LibraryEntrance"), "LibraryEntrance") },
   // The hall and the shelves share the photographed backdrop.
   {
-    element: <LibraryLayout />,
+    ...screen(() => import("@/features/library/components/LibraryLayout"), "LibraryLayout"),
     children: [
-      { path: "hall", element: <HallPage /> },
-      { path: "shelf/:slug", element: <ShelfPage /> },
+      { path: "hall", ...screen(() => import("@/features/library/pages/HallPage"), "HallPage") },
+      { path: "shelf/:slug", ...screen(() => import("@/features/library/pages/ShelfPage"), "ShelfPage") },
     ],
   },
   // The classic screens ("counter mode"): catalogue management, loans, sign-in.
   {
-    element: <AppLayout />,
+    ...screen(() => import("@/components/layout/AppLayout"), "AppLayout"),
     children: [
-      { path: "login", element: <LoginPage /> },
-      { path: "register", element: <RegisterPage /> },
-      { path: "books", element: <BooksListPage /> },
+      { path: "login", ...screen(() => import("@/features/auth/pages/LoginPage"), "LoginPage") },
+      { path: "register", ...screen(() => import("@/features/auth/pages/RegisterPage"), "RegisterPage") },
+      { path: "books", ...screen(() => import("@/features/books/pages/BooksListPage"), "BooksListPage") },
       {
         element: <ProtectedRoute />,
         children: [
-          { path: "loans", element: <LoansPage /> },
-          { path: "reservations", element: <ReservationsPage /> },
-          { path: "fines", element: <FinesPage /> },
+          { path: "loans", ...screen(() => import("@/features/loans/pages/LoansPage"), "LoansPage") },
+          { path: "reservations", ...screen(() => import("@/features/reservations/pages/ReservationsPage"), "ReservationsPage") },
+          { path: "fines", ...screen(() => import("@/features/fines/pages/FinesPage"), "FinesPage") },
         ],
       },
       {
         element: <ProtectedRoute roles={STAFF_ROLES} />,
-        children: [{ path: "dashboard", element: <DashboardPage /> }],
+        children: [{ path: "dashboard", ...screen(() => import("@/features/dashboard/pages/DashboardPage"), "DashboardPage") }],
       },
       { path: "*", element: <Navigate to="/" replace /> },
     ],

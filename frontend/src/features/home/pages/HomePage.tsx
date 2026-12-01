@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Toaster } from "@/components/Toaster";
@@ -13,10 +13,7 @@ import * as sfx from "@/lib/sound/engine";
 import { moodFor } from "@/lib/sound/music";
 import { useT } from "@/lib/i18n/useT";
 
-import { ForestWindow } from "../components/ForestWindow";
 import { forestAssets } from "../components/forestScene";
-import { HourglassDialog } from "../components/HourglassDialog";
-import { GlobeDialog } from "../globe/GlobeDialog";
 import { AccountBar } from "../components/AccountBar";
 import { PicksReveal, type RevealOrigin } from "../components/PicksReveal";
 import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspector";
@@ -27,8 +24,13 @@ import { seasonOf } from "../atmosphere/season";
 import type { Pointer } from "../atmosphere/simulation";
 import { daylightAt } from "../daylight";
 import { eraQuery, type Era } from "../time/eras";
-import { TimeSphereDialog } from "../time/TimeSphereDialog";
 import "../home.css";
+
+// The four big dialogs are downloaded the first time they are opened, so that the Home itself starts light.
+const ForestWindow = lazy(() => import("../components/ForestWindow").then((m) => ({ default: m.ForestWindow })));
+const HourglassDialog = lazy(() => import("../components/HourglassDialog").then((m) => ({ default: m.HourglassDialog })));
+const TimeSphereDialog = lazy(() => import("../time/TimeSphereDialog").then((m) => ({ default: m.TimeSphereDialog })));
+const GlobeDialog = lazy(() => import("../globe/GlobeDialog").then((m) => ({ default: m.GlobeDialog })));
 
 /** Position and label tilt of a hotspot, as inline style (percentages of the picture). */
 function spotStyle(spot: Hotspot): CSSProperties {
@@ -121,7 +123,16 @@ export function HomePage() {
     if (!hasWindow) return;
     const { images, video } = forestAssets();
     for (const src of images) new Image().src = src;
-    if (typeof fetch === "function") fetch(video).catch(() => undefined);
+    // The film is big (several MB): fetched when the browser is idle, and not at all on a data-saving connection.
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    if (saving || typeof fetch !== "function") return;
+    const load = (): void => void fetch(video).catch(() => undefined);
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(load, 1500);
+    return () => window.clearTimeout(id);
   }, [hasWindow]);
 
   const theme = usePrefs((s) => s.theme);
@@ -337,10 +348,12 @@ export function HomePage() {
 
       {reveal && <PicksReveal origin={reveal} onClose={closeReveal} />}
       {open && <ShelfInspector target={open} onClose={close} />}
-      {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} />}
-      {hourglassOpen && <HourglassDialog onClose={closeHourglass} />}
-      {timeOpen && <TimeSphereDialog onClose={closeTime} onPick={pickEraShelf} />}
-      {globeOpen && <GlobeDialog onClose={closeGlobe} onPick={pickCountry} />}
+      <Suspense fallback={null}>
+        {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} />}
+        {hourglassOpen && <HourglassDialog onClose={closeHourglass} />}
+        {timeOpen && <TimeSphereDialog onClose={closeTime} onPick={pickEraShelf} />}
+        {globeOpen && <GlobeDialog onClose={closeGlobe} onPick={pickCountry} />}
+      </Suspense>
       {/* The Home lives outside AppLayout, so it brings its own toasts (reservation results, errors). */}
       <Toaster />
     </main>
