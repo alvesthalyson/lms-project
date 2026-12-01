@@ -24,7 +24,7 @@ vi.mock("@/features/books/api");
 vi.mock("@/features/reservations/api");
 vi.mock("@/features/loans/api");
 // The real engine, except the two sounds the atmosphere tests listen for.
-vi.mock("@/lib/sound/engine", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sound/engine")>()), setRain: vi.fn() }));
+vi.mock("@/lib/sound/engine", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/sound/engine")>()), setRain: vi.fn(), setMusic: vi.fn(), setFireworks: vi.fn() }));
 
 const POETRY: Category = { id: 3, name: "Poesia", slug: "poesia" };
 
@@ -105,6 +105,8 @@ async function openPoetry() {
 beforeEach(() => {
   useScene.getState().reset();
   vi.mocked(sfx.setRain).mockClear();
+  vi.mocked(sfx.setMusic).mockClear();
+  vi.mocked(sfx.setFireworks).mockClear();
   vi.mocked(listCategories).mockResolvedValue(pageOf([POETRY]));
   vi.mocked(listBooks).mockResolvedValue(
     pageOf([
@@ -430,6 +432,24 @@ describe("HomePage: atmosphere", () => {
     await waitFor(() => expect(document.querySelector(".hm-atmo-layer")).toHaveAttribute("data-event", "halloween"));
     expect(document.querySelector(".hm-grade")).toHaveAttribute("data-season", "halloween");
     expect(screen.getByTestId("festive-lights")).toHaveAttribute("data-style", "halloween");
+  });
+
+  it("plays the tune of the season and the hour, and fireworks far away in August", async () => {
+    renderHome();
+    await screen.findAllByRole("button", { name: "Subir ao segundo andar" });
+    act(() => {
+      useScene.getState().setDay("2026-01-20");
+      useScene.getState().setHour(22);
+    });
+    await waitFor(() => expect(sfx.setMusic).toHaveBeenLastCalledWith(expect.objectContaining({ scale: [0, 3, 5, 7, 10] }))); // a winter night
+    expect(sfx.setFireworks).toHaveBeenLastCalledWith(false);
+
+    act(() => useScene.getState().setDay("2026-08-15"));
+    await waitFor(() => expect(sfx.setFireworks).toHaveBeenLastCalledWith(true));
+    expect(sfx.setMusic).toHaveBeenLastCalledWith(expect.objectContaining({ scale: [0, 2, 4, 7, 9] }));
+
+    act(() => useScene.getState().setWeather("rain")); // the rain puts the fireworks out
+    await waitFor(() => expect(sfx.setFireworks).toHaveBeenLastCalledWith(false));
   });
 
   it("asks for the real weather only when the reader asks for it", async () => {

@@ -6,6 +6,8 @@
  * All functions are safe to call anywhere: with sound off, or in a browser without Web Audio (and in tests), they do nothing.
  */
 
+import { nextGap, nextStep, noteFrequency, type Mood } from "./music";
+
 type AudioContextClass = typeof AudioContext;
 
 let enabled = false;
@@ -18,6 +20,10 @@ let unlockListening = false;
 let lullabyStop: (() => void) | null = null;
 let rainWanted = false;
 let rain: { stop: () => void } | null = null;
+let musicMood: Mood | null = null;
+let music: { stop: () => void } | null = null;
+let fireworksWanted = false;
+let fireworks: { stop: () => void } | null = null;
 
 const MASTER_VOLUME = 0.8;
 
@@ -243,6 +249,8 @@ function unlockOnNextGesture(): void {
     void c.resume().then(() => {
       maybeStartAmbient();
       maybeStartRain();
+      maybeStartMusic();
+      maybeStartFireworks();
       if (c.state === "running") {
         document.removeEventListener("pointerdown", wake);
         unlockListening = false;
@@ -317,6 +325,121 @@ export function setRain(on: boolean): void {
   rain = null;
 }
 
+// ── music: a slow tune that follows the season and the hour, over a soft drone ─────────────────────────
+
+function buildMusic(c: AudioContext): { stop: () => void } {
+  // the drone: the tonic and a fifth above it, very quiet, that swells in
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, c.currentTime);
+  out.gain.linearRampToValueAtTime(1, c.currentTime + 3);
+  out.connect(master!);
+  const low = c.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 500;
+  low.connect(out);
+  const drones = [0, 1].map((i) => {
+    const osc = c.createOscillator();
+    osc.type = "sine";
+    const g = c.createGain();
+    g.gain.value = i === 0 ? 0.018 : 0.011;
+    osc.connect(g).connect(low);
+    osc.start();
+    return osc;
+  });
+  const tuneDrone = (mood: Mood): void => {
+    const t = c.currentTime;
+    drones[0]!.frequency.setTargetAtTime(mood.root / 2, t, 1.5);
+    drones[1]!.frequency.setTargetAtTime((mood.root / 2) * 2 ** (mood.drone / 12), t, 1.5);
+  };
+  let step = 3;
+  let timer = 0;
+  const play = (): void => {
+    const mood = musicMood;
+    const now = context();
+    if (mood && now) {
+      tuneDrone(mood);
+      step = nextStep(mood, step);
+      const f = noteFrequency(mood, step);
+      const t = now.currentTime;
+      tone(now, t, f, 2.4, 0.05 * mood.volume, f, mood.voice, out); // the note
+      tone(now, t, f * 2, 1.2, 0.012 * mood.volume, f * 2, "sine", out); // its soft overtone
+      if (Math.random() < 0.25) tone(now, t + 0.35, noteFrequency(mood, step + 2), 2, 0.03 * mood.volume, undefined, mood.voice, out); // sometimes a second one follows
+    }
+    timer = window.setTimeout(play, 1000 * (mood ? nextGap(mood) : 2));
+  };
+  if (musicMood) tuneDrone(musicMood);
+  timer = window.setTimeout(play, 1200);
+  return {
+    stop: () => {
+      window.clearTimeout(timer);
+      const t = c.currentTime;
+      out.gain.cancelScheduledValues(t);
+      out.gain.setValueAtTime(out.gain.value, t);
+      out.gain.linearRampToValueAtTime(0.0001, t + 1);
+      for (const osc of drones) osc.stop(t + 1.1);
+    },
+  };
+}
+
+function maybeStartMusic(): void {
+  if (!musicMood || music) return;
+  const c = context();
+  if (!c || c.state !== "running") return;
+  music = buildMusic(c);
+}
+
+/** The tune of the library for this season and hour, or null for silence. It changes smoothly, without restarting; it only sounds when sound is on. */
+export function setMusic(mood: Mood | null): void {
+  musicMood = mood;
+  if (mood) {
+    maybeStartMusic();
+    return;
+  }
+  music?.stop();
+  music = null;
+}
+
+// ── hanabi: fireworks in the distance ─────────────────────────────────────────────────────────────
+
+/** One firework: a low thump, a crack and the crackle of falling sparks. */
+export function boom(after = 0, volume = 1): void {
+  const c = context();
+  if (!c) return;
+  const t = c.currentTime + after;
+  tone(c, t, 95, 0.5, 0.3 * volume, 38);
+  noiseBurst(c, t, 0.12, "bandpass", 1800, 600, 0.9, 0.14 * volume, 0.002);
+  noiseBurst(c, t + 0.25, 0.9, "highpass", 5000, 7500, 0.7, 0.05 * volume, 0.05);
+}
+
+function buildFireworks(): { stop: () => void } {
+  let timer = 0;
+  const next = (): void => {
+    boom(0, 0.5 + Math.random() * 0.5);
+    if (Math.random() < 0.35) boom(rand(0.15, 0.4), 0.4);
+    timer = window.setTimeout(next, rand(900, 2600));
+  };
+  timer = window.setTimeout(next, 600);
+  return { stop: () => window.clearTimeout(timer) };
+}
+
+function maybeStartFireworks(): void {
+  if (!fireworksWanted || fireworks) return;
+  const c = context();
+  if (!c || c.state !== "running") return;
+  fireworks = buildFireworks();
+}
+
+/** Fireworks sounding far away, while the sky of the library has them (only when sound is on). */
+export function setFireworks(on: boolean): void {
+  fireworksWanted = on;
+  if (on) {
+    maybeStartFireworks();
+    return;
+  }
+  fireworks?.stop();
+  fireworks = null;
+}
+
 /** The speaker button. Call it from the click so the browser lets the sound start. */
 export function setSoundEnabled(on: boolean): void {
   enabled = on;
@@ -325,12 +448,18 @@ export function setSoundEnabled(on: boolean): void {
     ambient = null;
     rain?.stop();
     rain = null;
+    music?.stop();
+    music = null;
+    fireworks?.stop();
+    fireworks = null;
     lullabyStop?.();
     return;
   }
   context();
   maybeStartAmbient();
   maybeStartRain();
+  maybeStartMusic();
+  maybeStartFireworks();
   unlockOnNextGesture();
 }
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 class FakeParam {
   value = 0;
   setValueAtTime = vi.fn();
+  setTargetAtTime = vi.fn();
   linearRampToValueAtTime = vi.fn();
   exponentialRampToValueAtTime = vi.fn();
   cancelScheduledValues = vi.fn();
@@ -242,5 +243,54 @@ describe("rose sound", () => {
     const count = made.sources;
     vi.advanceTimersByTime(5000);
     expect(made.sources).toBe(count); // the drops stopped too
+  });
+
+  it("plays the music of the library only with sound on, changes mood without restarting, and stops with the sound", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const { moodFor } = await import("./music");
+    const sfx = await freshEngine();
+
+    sfx.setMusic(moodFor("winter", 22)); // sound is still off: nothing starts
+    expect(made.oscillators).toBe(0);
+
+    sfx.setSoundEnabled(true); // the tune that was wanted begins: two drone voices
+    expect(made.oscillators).toBe(2);
+    sfx.setMusic(moodFor("hanabi", 20)); // a new season: the same drone, retuned
+    expect(made.oscillators).toBe(2);
+
+    vi.advanceTimersByTime(1300); // the first note and its overtone
+    expect(made.oscillators).toBeGreaterThanOrEqual(4);
+
+    sfx.setMusic(null);
+    sfx.setMusic(moodFor("summer", 12));
+    expect(made.oscillators).toBeGreaterThanOrEqual(6); // a new tune, a new drone
+
+    sfx.setSoundEnabled(false);
+    const count = made.oscillators;
+    vi.advanceTimersByTime(30000);
+    expect(made.oscillators).toBe(count);
+  });
+
+  it("plays fireworks far away only while the sky has them and sound is on", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const sfx = await freshEngine();
+
+    sfx.setFireworks(true);
+    vi.advanceTimersByTime(5000);
+    expect(made.oscillators).toBe(0);
+
+    sfx.setSoundEnabled(true);
+    vi.advanceTimersByTime(700);
+    expect(made.oscillators).toBeGreaterThanOrEqual(1); // the first thump
+    const first = made.oscillators;
+    vi.advanceTimersByTime(8000);
+    expect(made.oscillators).toBeGreaterThan(first);
+
+    sfx.setFireworks(false);
+    const count = made.oscillators;
+    vi.advanceTimersByTime(8000);
+    expect(made.oscillators).toBe(count);
   });
 });

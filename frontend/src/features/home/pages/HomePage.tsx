@@ -10,6 +10,7 @@ import "@/features/library/library.css";
 import { usePrefs } from "@/lib/i18n/store";
 import { toast } from "@/lib/toast";
 import * as sfx from "@/lib/sound/engine";
+import { moodFor } from "@/lib/sound/music";
 import { useT } from "@/lib/i18n/useT";
 
 import { ForestWindow } from "../components/ForestWindow";
@@ -22,6 +23,7 @@ import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspect
 import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
 import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
 import { useSceneClock } from "../atmosphere/scene";
+import { seasonOf } from "../atmosphere/season";
 import type { Pointer } from "../atmosphere/simulation";
 import { daylightAt } from "../daylight";
 import { eraQuery, type Era } from "../time/eras";
@@ -132,6 +134,18 @@ export function HomePage() {
     sfx.setRain(raining);
     return () => sfx.setRain(false);
   }, [raining]);
+  // The tune of the library follows the season and the hour; in August, fireworks sound far away (not while the tale is told in the forest).
+  const season = seasonOf(clock.event);
+  const musicHour = Math.floor(clock.hour * 2) / 2; // it changes with the half hour, not with every tick of the clock
+  useEffect(() => {
+    sfx.setMusic(forestOpen ? null : moodFor(season, musicHour));
+    return () => sfx.setMusic(null);
+  }, [season, musicHour, forestOpen]);
+  const fireworksSound = clock.event === "hanabi" && clock.weather !== "rain" && !forestOpen;
+  useEffect(() => {
+    sfx.setFireworks(fireworksSound);
+    return () => sfx.setFireworks(false);
+  }, [fireworksSound]);
   // Where the cursor is over the room (0..1), for the fireflies; kept in a ref so that moving the mouse never re-renders.
   const pointerRef = useRef<Pointer | null>(null);
   const trackPointer = (event: PointerEvent<HTMLElement>): void => {
