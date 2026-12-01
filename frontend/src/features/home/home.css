@@ -562,7 +562,7 @@
 .hm-weather--snow { background: rgba(226, 236, 255, 0.4); }
 .hm-weather--clear { background: radial-gradient(circle at 50% 50%, rgba(255, 238, 170, 0.5), rgba(255, 214, 120, 0.12) 70%); }
 .hm-weather--clear.hm-weather--night { background: radial-gradient(circle at 50% 42%, rgba(210, 225, 255, 0.45), rgba(140, 160, 230, 0.1) 70%); }
-.hm-weather--hanabi { background: linear-gradient(180deg, rgba(8, 10, 40, 0.88), rgba(40, 20, 80, 0.7)); }
+.hm-weather--hanabi { background: linear-gradient(180deg, rgba(92, 96, 190, 0.34), rgba(255, 170, 120, 0.3)); } /* a dusk sky, light enough to see the window and the fireworks */
 .hm-weather-sun { position: absolute; inset: 0; background: conic-gradient(from 0deg at 50% 50%, rgba(255, 240, 190, 0.3), transparent 12%, rgba(255, 240, 190, 0.3) 25%, transparent 37%, rgba(255, 240, 190, 0.3) 50%, transparent 62%, rgba(255, 240, 190, 0.3) 75%, transparent 87%); animation: hm-sun-turn 60s linear infinite; mix-blend-mode: screen; }
 @keyframes hm-sun-turn { to { transform: rotate(360deg); } }
 .hm-weather-drips { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 9px, rgba(190, 215, 255, 0.22) 9px 10px, transparent 10px 23px); background-size: 100% 220%; animation: hm-drips 3.2s linear infinite; mix-blend-mode: screen; opacity: 0.95; }

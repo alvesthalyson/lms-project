@@ -75,7 +75,9 @@
   input[type="checkbox"],
   input[type="radio"],
   input[type="submit"],
-  .hm-portal-poly {
+  .hm-portal-poly,
+  .hm-shaped-poly,
+  .gl-country--books {
     cursor: url("/cursors/feather-gold.svg") 3 29, pointer !important;
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
