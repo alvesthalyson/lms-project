@@ -80,4 +80,27 @@ describe("DashboardPage", () => {
 
     expect(await screen.findByText("No loans in this period.")).toBeInTheDocument();
   });
+
+  it("shows how the collection is doing: shelf share, overdue ring, reservation queue", async () => {
+    renderPage();
+
+    expect(await screen.findByText("87%")).toBeInTheDocument(); // 87 of 100 copies are on the shelf
+    expect(screen.getByRole("img", { name: "87% of the copies are on the shelf" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "4 of 13 active loans are overdue" })).toBeInTheDocument();
+    expect(screen.getByText("Out on loan").nextElementSibling).toHaveTextContent("13");
+    expect(screen.getByRole("img", { name: "2 of 7 reservations are ready" })).toBeInTheDocument();
+  });
+
+  it("turns the overdue and fine cards red only when there is something to worry about", async () => {
+    vi.mocked(getSummary).mockResolvedValue({
+      books: { titles: 40, copies_total: 100, copies_available: 100 },
+      members: { total: 60, blocked: 0 },
+      loans: { active: 3, overdue: 0 },
+      reservations: { pending: 0, ready: 0 },
+      fines: { unpaid_count: 0, unpaid_total: "0.00" },
+    });
+    renderPage();
+    await screen.findByText("100 / 100");
+    expect(screen.getByText("Overdue loans").closest("div")!.parentElement!.querySelector(".text-destructive")).toBeNull();
+  });
 });
