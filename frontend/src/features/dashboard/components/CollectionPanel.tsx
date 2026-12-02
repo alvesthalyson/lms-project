@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
+import { useCountUp, useGrow } from "../motion";
+
 import type { DashboardSummary } from "../types";
 
 const percent = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 100) : 0);
@@ -16,9 +18,10 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Bar({ value, className }: { value: number; className: string }) {
+  const width = useGrow(value);
   return (
     <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-      <div className={cn("h-full rounded-full transition-[width] duration-700", className)} style={{ width: `${value}%` }} />
+      <div className={cn("dash-grow h-full rounded-full transition-[width] duration-1000 ease-out", className)} style={{ width: `${width}%` }} />
     </div>
   );
 }
@@ -29,7 +32,7 @@ function Availability({ books }: { books: DashboardSummary["books"] }) {
   return (
     <Panel title="Collection">
       <div className="flex items-end justify-between">
-        <p className="text-3xl font-semibold tabular-nums">{shelf}%</p>
+        <p className="text-3xl font-semibold tabular-nums">{useCountUp(`${shelf}%`)}</p>
         <p className="text-xs text-muted-foreground">on the shelf</p>
       </div>
       <div className="mt-3" role="img" aria-label={`${shelf}% of the copies are on the shelf`}>
@@ -54,13 +57,16 @@ function LoanHealth({ loans }: { loans: DashboardSummary["loans"] }) {
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const late = loans.active > 0 ? Math.min(1, loans.overdue / loans.active) : 0;
+  const arc = useGrow(late);
+  const latePercent = useCountUp(`${Math.round(late * 100)}%`);
   const onTime = loans.active - loans.overdue;
   return (
     <Panel title="Loan health">
       <div className="flex items-center gap-5">
-        <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0 -rotate-90" role="img" aria-label={`${loans.overdue} of ${loans.active} active loans are overdue`}>
+        <div className="relative h-24 w-24 shrink-0">
+        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" role="img" aria-label={`${loans.overdue} of ${loans.active} active loans are overdue`}>
           <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="10" className="stroke-emerald-500/80" />
-          {late > 0 && (
+          {arc > 0 && (
             <circle
               cx="50"
               cy="50"
@@ -68,11 +74,16 @@ function LoanHealth({ loans }: { loans: DashboardSummary["loans"] }) {
               fill="none"
               strokeWidth="10"
               strokeLinecap="butt"
-              className="stroke-destructive"
-              strokeDasharray={`${late * circumference} ${circumference}`}
+              className="dash-grow stroke-destructive transition-[stroke-dasharray] duration-1000 ease-out"
+              strokeDasharray={`${arc * circumference} ${circumference}`}
             />
           )}
         </svg>
+        <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-lg font-semibold leading-none tabular-nums">{latePercent}</span>
+          <span className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">late</span>
+        </div>
+        </div>
         <ul className="space-y-2 text-sm">
           <li className="flex items-center gap-2">
             <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
@@ -97,7 +108,7 @@ function ReservationFlow({ reservations }: { reservations: DashboardSummary["res
   return (
     <Panel title="Reservations">
       <div className="flex items-end justify-between">
-        <p className="text-3xl font-semibold tabular-nums">{total}</p>
+        <p className="text-3xl font-semibold tabular-nums">{useCountUp(String(total))}</p>
         <p className="text-xs text-muted-foreground">in the queue</p>
       </div>
       <div className="mt-3" role="img" aria-label={`${reservations.ready} of ${total} reservations are ready`}>

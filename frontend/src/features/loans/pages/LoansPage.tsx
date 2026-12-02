@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { Pagination } from "@/components/Pagination";
 import { Alert } from "@/components/ui/alert";
@@ -29,7 +30,12 @@ export function LoansPage() {
   const { user } = useAuth();
   const staff = isStaff(user);
 
-  const [status, setStatus] = useState<LoanStatus | "">("");
+  // The dashboard cards lead here with ?status=overdue (or active): open the list already filtered.
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState<LoanStatus | "">(() => {
+    const wanted = params.get("status");
+    return wanted === "active" || wanted === "overdue" || wanted === "returned" ? wanted : "";
+  });
   const [page, setPage] = useState(1);
   const [lending, setLending] = useState(false);
 

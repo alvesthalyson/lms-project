@@ -2,6 +2,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getActivity, getMostBorrowed, getSummary } from "./api";
 
+/** How often the numbers refresh by themselves (only while the tab is visible; coming back to the tab refreshes at once). */
+export const LIVE_MS = 30_000;
+
 /** Every key starts with "dashboard" so a loan/fine change can invalidate the lot (see loans/hooks.ts). */
 export const dashboardKeys = {
   all: ["dashboard"] as const,
@@ -11,13 +14,14 @@ export const dashboardKeys = {
 };
 
 export function useDashboardSummary() {
-  return useQuery({ queryKey: dashboardKeys.summary(), queryFn: ({ signal }) => getSummary(signal) });
+  return useQuery({ queryKey: dashboardKeys.summary(), queryFn: ({ signal }) => getSummary(signal), refetchInterval: LIVE_MS });
 }
 
 export function useMostBorrowed(days = 30, limit = 5) {
   return useQuery({
     queryKey: dashboardKeys.mostBorrowed(days, limit),
     queryFn: ({ signal }) => getMostBorrowed({ days, limit }, signal),
+    refetchInterval: LIVE_MS * 2,
   });
 }
 
@@ -26,5 +30,6 @@ export function useActivity(page = 1, pageSize = 10) {
     queryKey: dashboardKeys.activity(page, pageSize),
     queryFn: ({ signal }) => getActivity({ page, page_size: pageSize }, signal),
     placeholderData: keepPreviousData,
+    refetchInterval: page === 1 ? LIVE_MS : false, // the newest page follows the library; an older page stays where it is
   });
 }

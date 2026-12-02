@@ -1,10 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/api/errors";
 
 import { getActivity, getMostBorrowed, getSummary } from "../api";
+import { kindOf } from "../components/ActivityFeed";
+import { dashboardKeys } from "../hooks";
+import { ago } from "../LiveBadge";
 import { DashboardPage } from "./DashboardPage";
 
 vi.mock("../api");
@@ -15,9 +19,12 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <DashboardPage />
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { client };
 }
 
 beforeEach(() => {
@@ -56,7 +63,7 @@ describe("DashboardPage", () => {
     renderPage();
 
     expect(await screen.findByText("87 / 100")).toBeInTheDocument();
-    expect(screen.getByText("63.50")).toBeInTheDocument();
+    expect(await screen.findByText("63.50")).toBeInTheDocument(); // the numbers count up when they appear
     expect(screen.getByText("6 open")).toBeInTheDocument();
     expect(screen.getByText("2 ready for pick-up")).toBeInTheDocument();
     expect(await screen.findByText("18 loans")).toBeInTheDocument();
@@ -102,5 +109,94 @@ describe("DashboardPage", () => {
     renderPage();
     await screen.findByText("100 / 100");
     expect(screen.getByText("Overdue loans").closest("div")!.parentElement!.querySelector(".text-destructive")).toBeNull();
+  });
+
+  it("flags a number that changes by itself, with how much it moved", async () => {
+    const { client } = renderPage();
+    await screen.findByText("87 / 100");
+
+    act(() => {
+      client.setQueryData(dashboardKeys.summary(), {
+        books: { titles: 40, copies_total: 100, copies_available: 87 },
+        members: { total: 60, blocked: 3 },
+        loans: { active: 16, overdue: 4 }, // three more loans than a moment ago
+        reservations: { pending: 5, ready: 2 },
+        fines: { unpaid_count: 6, unpaid_total: "63.50" },
+      });
+    });
+
+    expect(await screen.findByRole("status", { name: "up by 3" })).toHaveTextContent("▲ 3");
+  });
+
+  it("leads each card to the list behind its number", async () => {
+    renderPage();
+    await screen.findByText("87 / 100");
+    expect(screen.getByRole("link", { name: /^Overdue loans/ })).toHaveAttribute("href", "/loans?status=overdue");
+    expect(screen.getByRole("link", { name: /^Active loans/ })).toHaveAttribute("href", "/loans?status=active");
+    expect(screen.getByRole("link", { name: /^Unpaid fines/ })).toHaveAttribute("href", "/fines");
+    expect(screen.getByRole("link", { name: /^Reservations: / })).toHaveAttribute("href", "/reservations");
+  });
+
+  it("says the numbers are live, and refreshes them on request", async () => {
+    renderPage();
+    expect(await screen.findByText(/Live · updated/)).toBeInTheDocument();
+    await screen.findByText("87 / 100");
+    vi.mocked(getSummary).mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh now" }));
+    await waitFor(() => expect(getSummary).toHaveBeenCalledTimes(1));
+  });
+
+  it("filters the activity by kind, and says so when a kind has no events", async () => {
+    renderPage();
+    await screen.findByText("Loan returned");
+    fireEvent.click(screen.getByRole("button", { name: /^Fines/ }));
+    expect(screen.queryByText("Loan returned")).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing of this kind on this page.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Returns/ }));
+    expect(screen.getByText("Loan returned")).toBeInTheDocument();
+  });
+
+  it("slides in the events that arrive while the page is open, but not the ones it opened with", async () => {
+    const { client } = renderPage();
+    await screen.findByText("Loan returned");
+    expect(document.querySelector("[data-fresh]")).toBeNull();
+
+    act(() => {
+      client.setQueryData(dashboardKeys.activity(1, 10), {
+        count: 2,
+        page: 1,
+        page_size: 10,
+        total_pages: 1,
+        next: null,
+        previous: null,
+        results: [
+          { id: 2, action: "LOAN_CREATED", action_label: "Loan created", actor: null, member: null, book, metadata: {}, created_at: "2026-11-22T02:30:00Z" },
+          { id: 1, action: "LOAN_RETURNED", action_label: "Loan returned", actor: null, member: null, book, metadata: {}, created_at: "2026-11-21T02:30:00Z" },
+        ],
+      });
+    });
+
+    const fresh = await waitFor(() => {
+      const el = document.querySelector("[data-fresh]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(fresh).toHaveTextContent("Loan created");
+  });
+});
+
+describe("dashboard helpers", () => {
+  it("tells how long ago the numbers were fetched", () => {
+    expect(ago(2)).toBe("just now");
+    expect(ago(12)).toBe("12 s ago");
+    expect(ago(185)).toBe("3 min ago");
+  });
+
+  it("sorts the API's action codes into kinds", () => {
+    expect(kindOf("LOAN_CREATED")).toBe("loan");
+    expect(kindOf("LOAN_RETURNED")).toBe("return");
+    expect(kindOf("FINE_ISSUED")).toBe("fine");
+    expect(kindOf("RESERVATION_CREATED")).toBe("reservation");
+    expect(kindOf("MEMBER_BLOCKED")).toBe("other");
   });
 });

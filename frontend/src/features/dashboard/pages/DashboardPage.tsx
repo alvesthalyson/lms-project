@@ -1,4 +1,5 @@
 import { BookOpen, Bookmark, Clock, Coins, Repeat, Users } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { toApiError } from "@/api/errors";
@@ -12,7 +13,9 @@ import { ActivityFeed } from "../components/ActivityFeed";
 import { CollectionPanels } from "../components/CollectionPanel";
 import { KpiCard } from "../components/KpiCard";
 import { MostBorrowedList } from "../components/MostBorrowed";
-import { useActivity, useDashboardSummary, useMostBorrowed } from "../hooks";
+import { LiveBadge } from "../LiveBadge";
+import { dashboardKeys, useActivity, useDashboardSummary, useMostBorrowed } from "../hooks";
+import "../dashboard.css";
 
 function ErrorBox({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
@@ -30,6 +33,7 @@ export function DashboardPage() {
   const [days, setDays] = useState(30);
   const [activityPage, setActivityPage] = useState(1);
 
+  const queryClient = useQueryClient();
   const summary = useDashboardSummary();
   const popular = useMostBorrowed(days, 5);
   const activity = useActivity(activityPage, 10);
@@ -43,7 +47,14 @@ export function DashboardPage() {
           <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">How the library is doing right now.</p>
         </div>
-        <p className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">{today}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <LiveBadge
+            updatedAt={summary.dataUpdatedAt}
+            fetching={summary.isFetching}
+            onRefresh={() => void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })}
+          />
+          <p className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">{today}</p>
+        </div>
       </header>
 
       {summary.isPending ? (
@@ -63,23 +74,29 @@ export function DashboardPage() {
               hint={`${summary.data.books.titles} titles`}
               icon={BookOpen}
               tone="good"
+              to="/books"
+              index={0}
             />
-            <KpiCard label="Active loans" value={summary.data.loans.active} icon={Repeat} tone="info" />
-            <KpiCard label="Overdue loans" value={summary.data.loans.overdue} icon={Clock} warnWhenPositive />
+            <KpiCard label="Active loans" value={summary.data.loans.active} icon={Repeat} tone="info" to="/loans?status=active" index={1} />
+            <KpiCard label="Overdue loans" value={summary.data.loans.overdue} icon={Clock} warnWhenPositive to="/loans?status=overdue" index={2} />
             <KpiCard
               label="Reservations"
               value={summary.data.reservations.pending + summary.data.reservations.ready}
               hint={`${summary.data.reservations.ready} ready for pick-up`}
               icon={Bookmark}
               tone="info"
+              to="/reservations"
+              index={3}
             />
-            <KpiCard label="Members" value={summary.data.members.total} hint={`${summary.data.members.blocked} blocked`} icon={Users} />
+            <KpiCard label="Members" value={summary.data.members.total} hint={`${summary.data.members.blocked} blocked`} icon={Users} index={4} />
             <KpiCard
               label="Unpaid fines"
               value={summary.data.fines.unpaid_total}
               hint={`${summary.data.fines.unpaid_count} open`}
               icon={Coins}
               warnWhenPositive
+              to="/fines"
+              index={5}
             />
           </div>
           <CollectionPanels summary={summary.data} />
@@ -121,7 +138,7 @@ export function DashboardPage() {
             <p className="rounded-md border border-dashed py-8 text-center text-muted-foreground">Nothing has happened yet.</p>
           ) : (
             <>
-              <ActivityFeed entries={activity.data.results} />
+              <ActivityFeed entries={activity.data.results} resetKey={activityPage} />
               <div className="flex items-center justify-between border-t pt-4 text-sm">
                 <Button size="sm" variant="outline" disabled={!activity.data.previous} onClick={() => setActivityPage((page) => page - 1)}>
                   Newer
