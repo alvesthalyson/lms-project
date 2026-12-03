@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 import pytest
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.core.models import ActivityAction, ActivityLog
@@ -15,7 +18,7 @@ def as_user(user):
     return client
 
 
-@pytest.mark.parametrize("path", ["summary", "most-borrowed", "activity"])
+@pytest.mark.parametrize("path", ["summary", "most-borrowed", "trend", "activity"])
 def test_members_are_forbidden(member, path):
     assert as_user(member).get(f"/api/v1/dashboard/{path}/").status_code == 403
 
@@ -71,3 +74,32 @@ def test_activity_feed_is_paginated_and_filterable(librarian):
     assert body["count"] == 2
     only = client.get("/api/v1/dashboard/activity/", {"action": "FINE_PAID"}).json()
     assert [row["action"] for row in only["results"]] == ["FINE_PAID"]
+
+
+def test_trend_counts_loans_and_returns_per_day(librarian):
+    now = timezone.now()
+    LoanFactory()  # made today
+    LoanFactory(returned=True)  # made and returned today
+    LoanFactory(loaned_at=now - timedelta(days=3), returned_at=now - timedelta(days=1))
+    LoanFactory(loaned_at=now - timedelta(days=40))  # in the period before the last 30 days
+    body = as_user(librarian).get("/api/v1/dashboard/trend/", {"days": 30}).json()
+
+    assert body["days"] == 30 and len(body["series"]) == 30
+    assert body["series"][-1]["date"] == timezone.localdate().isoformat()  # the last point is today
+    today = body["series"][-1]
+    assert (today["loans"], today["returns"]) == (2, 1)
+    assert body["series"][-4]["loans"] == 1  # three days ago
+    assert body["series"][-2]["returns"] == 1  # yesterday
+    assert body["totals"] == {"loans": 3, "returns": 2}
+    assert body["previous"] == {"loans": 1, "returns": 0}
+
+
+def test_trend_on_an_empty_library_is_a_flat_line(librarian):
+    body = as_user(librarian).get("/api/v1/dashboard/trend/", {"days": 7}).json()
+    assert [(p["loans"], p["returns"]) for p in body["series"]] == [(0, 0)] * 7
+    assert body["totals"] == {"loans": 0, "returns": 0}
+
+
+def test_trend_validates_the_period(librarian):
+    assert as_user(librarian).get("/api/v1/dashboard/trend/", {"days": "3"}).status_code == 400
+    assert as_user(librarian).get("/api/v1/dashboard/trend/", {"days": "x"}).status_code == 400

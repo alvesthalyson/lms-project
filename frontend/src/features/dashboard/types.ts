@@ -21,3 +21,18 @@ export interface ActivityEntry {
   metadata: Record<string, unknown>;
   created_at: string;
 }
+
+export interface TrendPoint {
+  /** ISO date, "2026-12-01". */
+  date: string;
+  loans: number;
+  returns: number;
+}
+
+export interface Trend {
+  days: number;
+  series: TrendPoint[];
+  totals: { loans: number; returns: number };
+  /** The same totals for the period of the same length just before this one. */
+  previous: { loans: number; returns: number };
+}

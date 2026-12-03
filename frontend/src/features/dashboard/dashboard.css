@@ -13,3 +13,10 @@
   .dash-rise, .dash-flash, .dash-new, .dash-ping { animation: none; }
   .dash-grow { transition: none !important; }
 }
+
+/* the lines of the chart draw themselves, then the area under the loans fades in */
+@keyframes dash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
+.dash-draw { stroke-dasharray: 1; animation: dash-draw 1.4s ease-out both; }
+.dash-fade { animation: dash-fade 1.2s ease-out 0.4s both; }
+@media (prefers-reduced-motion: reduce) { .dash-draw, .dash-fade { animation: none; } }

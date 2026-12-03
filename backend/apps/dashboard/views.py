@@ -4,6 +4,7 @@ from decimal import Decimal
 import django_filters as df
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
@@ -18,7 +19,7 @@ from apps.loans.models import Fine, FineStatus, Loan
 from apps.reservations.models import Reservation, ReservationStatus
 from apps.users.models import Role, User
 
-from .serializers import ActivityLogSerializer, DashboardSummarySerializer, MostBorrowedSerializer
+from .serializers import ActivityLogSerializer, DashboardSummarySerializer, MostBorrowedSerializer, TrendSerializer
 
 
 class SummaryView(APIView):
@@ -83,6 +84,48 @@ class MostBorrowedView(APIView):
             {"book": books[row["copy__book_id"]], "loan_count": row["loan_count"]} for row in rows
         ]
         return Response(MostBorrowedSerializer(body, many=True, context={"request": request}).data)
+
+
+class TrendView(APIView):
+    """Loans made and returned on each of the last `days` days (today included), and the same totals for the `days` before."""
+
+    permission_classes = [IsLibrarian]
+
+    def get(self, request):
+        days = _int_param(request, "days", 30, 7, 365)
+        today = timezone.localdate()
+        start = today - timedelta(days=days - 1)
+        previous_start = start - timedelta(days=days)
+
+        def per_day(field: str) -> dict:
+            rows = (
+                Loan.objects.filter(**{f"{field}__date__gte": previous_start, f"{field}__date__lte": today})
+                .annotate(day=TruncDate(field))
+                .values("day")
+                .annotate(n=Count("id"))
+            )
+            return {row["day"]: row["n"] for row in rows}
+
+        made, given_back = per_day("loaned_at"), per_day("returned_at")
+        series = [
+            {"date": day, "loans": made.get(day, 0), "returns": given_back.get(day, 0)}
+            for day in (start + timedelta(days=i) for i in range(days))
+        ]
+
+        def total(counts: dict, since, until) -> int:
+            return sum(n for day, n in counts.items() if since <= day <= until)
+
+        previous_end = start - timedelta(days=1)
+        body = {
+            "days": days,
+            "series": series,
+            "totals": {"loans": total(made, start, today), "returns": total(given_back, start, today)},
+            "previous": {
+                "loans": total(made, previous_start, previous_end),
+                "returns": total(given_back, previous_start, previous_end),
+            },
+        }
+        return Response(TrendSerializer(body).data)
 
 
 class ActivityFilter(df.FilterSet):

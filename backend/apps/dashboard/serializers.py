@@ -48,6 +48,26 @@ class MostBorrowedSerializer(serializers.Serializer):
     loan_count = serializers.IntegerField()
 
 
+class TrendPointSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    loans = serializers.IntegerField()
+    returns = serializers.IntegerField()
+
+
+class TrendTotalsSerializer(serializers.Serializer):
+    loans = serializers.IntegerField()
+    returns = serializers.IntegerField()
+
+
+class TrendSerializer(serializers.Serializer):
+    """GET /dashboard/trend/ - loans and returns per day, with the totals of the period and of the one before it."""
+
+    days = serializers.IntegerField()
+    series = TrendPointSerializer(many=True)
+    totals = TrendTotalsSerializer()
+    previous = TrendTotalsSerializer()
+
+
 class ActivityLogSerializer(serializers.ModelSerializer):
     action_label = serializers.CharField(source="get_action_display", read_only=True)
     actor = UserSummarySerializer(read_only=True)

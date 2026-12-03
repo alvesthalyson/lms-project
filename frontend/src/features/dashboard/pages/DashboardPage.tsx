@@ -13,8 +13,9 @@ import { ActivityFeed } from "../components/ActivityFeed";
 import { CollectionPanels } from "../components/CollectionPanel";
 import { KpiCard } from "../components/KpiCard";
 import { MostBorrowedList } from "../components/MostBorrowed";
+import { TrendChart } from "../components/TrendChart";
 import { LiveBadge } from "../LiveBadge";
-import { dashboardKeys, useActivity, useDashboardSummary, useMostBorrowed } from "../hooks";
+import { dashboardKeys, useActivity, useDashboardSummary, useMostBorrowed, useTrend } from "../hooks";
 import "../dashboard.css";
 
 function ErrorBox({ error, onRetry }: { error: unknown; onRetry: () => void }) {
@@ -32,9 +33,11 @@ function ErrorBox({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 export function DashboardPage() {
   const [days, setDays] = useState(30);
   const [activityPage, setActivityPage] = useState(1);
+  const [trendDays, setTrendDays] = useState(30);
 
   const queryClient = useQueryClient();
   const summary = useDashboardSummary();
+  const trend = useTrend(trendDays);
   const popular = useMostBorrowed(days, 5);
   const activity = useActivity(activityPage, 10);
 
@@ -101,6 +104,14 @@ export function DashboardPage() {
           </div>
           <CollectionPanels summary={summary.data} />
         </>
+      )}
+
+      {trend.isPending ? (
+        <Skeleton className="h-80 rounded-xl" />
+      ) : trend.isError ? (
+        <ErrorBox error={trend.error} onRetry={() => void trend.refetch()} />
+      ) : (
+        <TrendChart trend={trend.data} days={trendDays} onDaysChange={setTrendDays} />
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">

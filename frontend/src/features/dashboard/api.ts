@@ -1,7 +1,7 @@
 import { apiClient } from "@/api/client";
 import type { Paginated } from "@/api/types";
 
-import type { ActivityEntry, DashboardSummary, MostBorrowedRow } from "./types";
+import type { ActivityEntry, DashboardSummary, MostBorrowedRow, Trend } from "./types";
 
 export async function getSummary(signal?: AbortSignal): Promise<DashboardSummary> {
   const { data } = await apiClient.get<DashboardSummary>("/dashboard/summary/", { signal });
@@ -21,5 +21,10 @@ export async function getActivity(
   signal?: AbortSignal,
 ): Promise<Paginated<ActivityEntry>> {
   const { data } = await apiClient.get<Paginated<ActivityEntry>>("/dashboard/activity/", { params, signal });
+  return data;
+}
+
+export async function getTrend(params: { days?: number }, signal?: AbortSignal): Promise<Trend> {
+  const { data } = await apiClient.get<Trend>("/dashboard/trend/", { params, signal });
   return data;
 }
