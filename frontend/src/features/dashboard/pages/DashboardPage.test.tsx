@@ -27,14 +27,14 @@ const book = { id: 12, title: "Clean Architecture", isbn: "9780134494166", cover
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return { client };
+  return { ...view, client };
 }
 
 afterEach(() => {
