@@ -41,5 +41,6 @@ describe("trend labels", () => {
 
   it("writes the day as a short label", () => {
     expect(dayLabel("2026-12-01")).toBe("Dec 1");
+    expect(dayLabel("2026-12-01", "ja-JP")).toBe("12月1日");
   });
 });

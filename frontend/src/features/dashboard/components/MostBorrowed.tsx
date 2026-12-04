@@ -1,9 +1,12 @@
+import { useT } from "@/lib/i18n/useT";
+
 import { useGrow } from "../motion";
 import type { MostBorrowedRow } from "../types";
 
 const MEDALS = ["bg-amber-400/20 text-amber-700 dark:text-amber-300", "bg-slate-400/20 text-slate-700 dark:text-slate-300", "bg-orange-400/20 text-orange-700 dark:text-orange-300"];
 
 function Row({ row, index, top }: { row: MostBorrowedRow; index: number; top: number }) {
+  const { t } = useT();
   const width = useGrow((row.loan_count / top) * 100);
   return (
         <li className="dash-rise" style={{ "--i": index } as React.CSSProperties}>
@@ -13,7 +16,7 @@ function Row({ row, index, top }: { row: MostBorrowedRow; index: number; top: nu
             </span>
             <span className="min-w-0 flex-1 truncate font-medium">{row.book.title}</span>
             <span className="shrink-0 tabular-nums text-muted-foreground">
-              {row.loan_count} {row.loan_count === 1 ? "loan" : "loans"}
+              {t(row.loan_count === 1 ? "dash.loanOne" : "dash.loanMany", { n: row.loan_count })}
             </span>
           </div>
           <div className="ml-9 mt-2 h-1.5 overflow-hidden rounded-full bg-muted">

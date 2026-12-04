@@ -70,8 +70,8 @@ export function changePercent(current: number, previous: number): number | null 
   return Math.round(((current - previous) / previous) * 100);
 }
 
-/** "Dec 1": the label under the axis and in the tooltip. */
-export function dayLabel(iso: string): string {
+/** "Dec 1" (or "1 de dez.", "12月1日"): the label under the axis and in the tooltip, in the reader's language. */
+export function dayLabel(iso: string, locale = "en"): string {
   const [year, month, day] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year!, month! - 1, day!)));
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year!, month! - 1, day!)));
 }

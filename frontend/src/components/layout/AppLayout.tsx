@@ -24,36 +24,42 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main"
+        className="sr-only rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {t("nav.skip")}
+      </a>
       <header className="border-b">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2 font-semibold">
               <BookOpen className="h-5 w-5" aria-hidden />
-              Library
+              {t("nav.library")}
             </Link>
-            <nav aria-label="Main" className="flex gap-1">
+            <nav aria-label={t("nav.main")} className="flex gap-1">
               <NavLink to="/hall" className={navLinkClass}>
-                Shelves
+                {t("nav.shelves")}
               </NavLink>
               <NavLink to="/books" className={navLinkClass}>
-                Books
+                {t("nav.books")}
               </NavLink>
               {user && (
                 <>
                   <NavLink to="/loans" className={navLinkClass}>
-                    Loans
+                    {t("nav.loans")}
                   </NavLink>
                   <NavLink to="/reservations" className={navLinkClass}>
-                    Reservations
+                    {t("nav.reservations")}
                   </NavLink>
                   <NavLink to="/fines" className={navLinkClass}>
-                    Fines
+                    {t("nav.fines")}
                   </NavLink>
                 </>
               )}
               {isStaff(user) && (
                 <NavLink to="/dashboard" className={navLinkClass}>
-                  Dashboard
+                  {t("nav.dashboard")}
                 </NavLink>
               )}
             </nav>
@@ -70,13 +76,13 @@ export function AppLayout() {
                 <Badge variant="secondary">{user.role}</Badge>
                 <Button variant="ghost" size="sm" onClick={() => void logout()}>
                   <LogOut className="h-4 w-4" aria-hidden />
-                  Sign out
+                  {t("account.signOut")}
                 </Button>
               </>
             ) : (
               status !== "loading" && (
                 <Button asChild size="sm">
-                  <Link to="/login">Sign in</Link>
+                  <Link to="/login">{t("account.signIn")}</Link>
                 </Button>
               )
             )}
@@ -84,7 +90,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 focus:outline-none">
         <Outlet />
       </main>
 

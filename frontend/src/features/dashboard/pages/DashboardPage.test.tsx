@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/api/errors";
+import { translate, usePrefs } from "@/lib/i18n/store";
 
 import { getActivity, getMostBorrowed, getSummary, getTrend } from "../api";
 import { kindOf } from "../components/ActivityFeed";
@@ -36,7 +37,12 @@ function renderPage() {
   return { client };
 }
 
+afterEach(() => {
+  usePrefs.setState({ lang: "pt" });
+});
+
 beforeEach(() => {
+  usePrefs.setState({ lang: "en" }); // the strings below are the English ones; the other languages have their own tests
   vi.mocked(getSummary).mockResolvedValue({
     books: { titles: 40, copies_total: 100, copies_available: 87 },
     members: { total: 60, blocked: 3 },
@@ -235,9 +241,10 @@ describe("DashboardPage: the trend chart", () => {
 
 describe("dashboard helpers", () => {
   it("tells how long ago the numbers were fetched", () => {
-    expect(ago(2)).toBe("just now");
-    expect(ago(12)).toBe("12 s ago");
-    expect(ago(185)).toBe("3 min ago");
+    const t = (key: Parameters<typeof translate>[1], vars?: Parameters<typeof translate>[2]) => translate("en", key, vars);
+    expect(ago(2, t)).toBe("just now");
+    expect(ago(12, t)).toBe("12 s ago");
+    expect(ago(185, t)).toBe("3 min ago");
   });
 
   it("sorts the API's action codes into kinds", () => {
@@ -246,5 +253,74 @@ describe("dashboard helpers", () => {
     expect(kindOf("FINE_ISSUED")).toBe("fine");
     expect(kindOf("RESERVATION_CREATED")).toBe("reservation");
     expect(kindOf("MEMBER_BLOCKED")).toBe("other");
+  });
+});
+
+describe("DashboardPage: languages", () => {
+  it("speaks Portuguese, with the action names of the feed translated", async () => {
+    usePrefs.setState({ lang: "pt" });
+    renderPage();
+    expect(await screen.findByRole("heading", { level: 1, name: "Painel" })).toBeInTheDocument();
+    expect(await screen.findByText("Empréstimos atrasados")).toBeInTheDocument();
+    expect(screen.getByText("40 títulos")).toBeInTheDocument();
+    expect(screen.getByText("2 pronta(s) para retirada")).toBeInTheDocument();
+    expect(await screen.findByText("Livro devolvido")).toBeInTheDocument(); // the API says "Loan returned"
+    expect(screen.getByRole("group", { name: /Empréstimos e devoluções por dia, últimos 30 dias/ })).toBeInTheDocument();
+    expect(screen.getByText("Mais emprestados")).toBeInTheDocument();
+    expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
+  });
+
+  it("speaks Japanese", async () => {
+    usePrefs.setState({ lang: "ja" });
+    renderPage();
+    expect(await screen.findByRole("heading", { level: 1, name: "管理画面" })).toBeInTheDocument();
+    expect(await screen.findByText("延滞中")).toBeInTheDocument();
+    expect(screen.getByText("返却", { selector: "p" })).toBeInTheDocument(); // the feed: "Loan returned"
+    expect(screen.getByRole("button", { name: "今すぐ更新" })).toBeInTheDocument();
+  });
+
+  it("gives every language the same dashboard keys", async () => {
+    const { DICTIONARIES } = await import("@/lib/i18n/dictionaries");
+    const keys = (lang: "pt" | "en" | "ja") => Object.keys(DICTIONARIES[lang]).filter((k) => k.startsWith("dash.") || k.startsWith("nav.")).sort();
+    expect(keys("en")).toEqual(keys("pt"));
+    expect(keys("ja")).toEqual(keys("pt"));
+    expect(keys("pt").length).toBeGreaterThan(80);
+  });
+});
+
+describe("DashboardPage: accessibility", () => {
+  it("has one h1 and every section under it is a heading, so a screen reader can jump around", async () => {
+    renderPage();
+    await screen.findByText("87 / 100");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(names).toEqual(expect.arrayContaining(["Collection", "Loan health", "Reservations", "Loans and returns", "Most borrowed", "Recent activity"]));
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0); // no level skipped
+  });
+
+  it("gives the chart a table with the same numbers, for readers who cannot see lines", async () => {
+    renderPage();
+    const table = await screen.findByRole("table", { name: "Chart data, day by day" });
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(30);
+    expect(table.querySelector("tbody tr:last-child")).toHaveTextContent("Dec 3");
+  });
+
+  it("names every control, and the chart can be reached with the keyboard", async () => {
+    renderPage();
+    await screen.findByText("87 / 100");
+    for (const button of screen.getAllByRole("button")) {
+      expect(button, button.outerHTML).toHaveAccessibleName();
+    }
+    expect(screen.getByRole("group", { name: /last 30 days/ })).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("combobox", { name: "Period" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Filter the activity" })).toBeInTheDocument();
+  });
+
+  it("tells which filter and which period are chosen, not only by colour", async () => {
+    renderPage();
+    await screen.findByText("Loan returned");
+    expect(screen.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Fines/ })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "30 days" })).toHaveAttribute("aria-pressed", "true");
   });
 });

@@ -7,23 +7,25 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate } from "@/lib/format";
+import { useT } from "@/lib/i18n/useT";
 
 import { ActivityFeed } from "../components/ActivityFeed";
 import { CollectionPanels } from "../components/CollectionPanel";
 import { KpiCard } from "../components/KpiCard";
 import { MostBorrowedList } from "../components/MostBorrowed";
 import { TrendChart } from "../components/TrendChart";
+import { LOCALES } from "../locale";
 import { LiveBadge } from "../LiveBadge";
 import { dashboardKeys, useActivity, useDashboardSummary, useMostBorrowed, useTrend } from "../hooks";
 import "../dashboard.css";
 
 function ErrorBox({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useT();
   return (
     <Alert variant="destructive" className="flex items-center justify-between gap-3">
       <span>{toApiError(error).detail}</span>
       <Button size="sm" variant="outline" onClick={onRetry}>
-        Retry
+        {t("dash.retry")}
       </Button>
     </Alert>
   );
@@ -31,6 +33,7 @@ function ErrorBox({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 
 /** Staff only (the route is wrapped in <ProtectedRoute roles={STAFF_ROLES} />). */
 export function DashboardPage() {
+  const { t, lang } = useT();
   const [days, setDays] = useState(30);
   const [activityPage, setActivityPage] = useState(1);
   const [trendDays, setTrendDays] = useState(30);
@@ -41,14 +44,14 @@ export function DashboardPage() {
   const popular = useMostBorrowed(days, 5);
   const activity = useActivity(activityPage, 10);
 
-  const today = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const today = new Intl.DateTimeFormat(LOCALES[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 
   return (
     <section className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">How the library is doing right now.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">{t("dash.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("dash.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <LiveBadge
@@ -72,30 +75,30 @@ export function DashboardPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <KpiCard
-              label="Copies available"
+              label={t("dash.copies")}
               value={`${summary.data.books.copies_available} / ${summary.data.books.copies_total}`}
-              hint={`${summary.data.books.titles} titles`}
+              hint={t(summary.data.books.titles === 1 ? "dash.titlesOne" : "dash.titlesMany", { n: summary.data.books.titles })}
               icon={BookOpen}
               tone="good"
               to="/books"
               index={0}
             />
-            <KpiCard label="Active loans" value={summary.data.loans.active} icon={Repeat} tone="info" to="/loans?status=active" index={1} />
-            <KpiCard label="Overdue loans" value={summary.data.loans.overdue} icon={Clock} warnWhenPositive to="/loans?status=overdue" index={2} />
+            <KpiCard label={t("dash.active")} value={summary.data.loans.active} icon={Repeat} tone="info" to="/loans?status=active" index={1} />
+            <KpiCard label={t("dash.overdue")} value={summary.data.loans.overdue} icon={Clock} warnWhenPositive to="/loans?status=overdue" index={2} />
             <KpiCard
-              label="Reservations"
+              label={t("dash.reservations")}
               value={summary.data.reservations.pending + summary.data.reservations.ready}
-              hint={`${summary.data.reservations.ready} ready for pick-up`}
+              hint={t("dash.ready", { n: summary.data.reservations.ready })}
               icon={Bookmark}
               tone="info"
               to="/reservations"
               index={3}
             />
-            <KpiCard label="Members" value={summary.data.members.total} hint={`${summary.data.members.blocked} blocked`} icon={Users} index={4} />
+            <KpiCard label={t("dash.members")} value={summary.data.members.total} hint={t("dash.blocked", { n: summary.data.members.blocked })} icon={Users} index={4} />
             <KpiCard
-              label="Unpaid fines"
+              label={t("dash.fines")}
               value={summary.data.fines.unpaid_total}
-              hint={`${summary.data.fines.unpaid_count} open`}
+              hint={t("dash.finesOpen", { n: summary.data.fines.unpaid_count })}
               icon={Coins}
               warnWhenPositive
               to="/fines"
@@ -117,14 +120,14 @@ export function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Most borrowed</h2>
+            <h2 className="text-lg font-semibold">{t("dash.mostBorrowed")}</h2>
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              Period
-              <Select aria-label="Period" className="h-9 w-32" value={days} onChange={(event) => setDays(Number(event.target.value))}>
-                <option value={7}>7 days</option>
-                <option value={30}>30 days</option>
-                <option value={90}>90 days</option>
-                <option value={365}>1 year</option>
+              {t("dash.period")}
+              <Select aria-label={t("dash.period")} className="h-9 w-32" value={days} onChange={(event) => setDays(Number(event.target.value))}>
+                <option value={7}>{t("dash.period7")}</option>
+                <option value={30}>{t("dash.period30")}</option>
+                <option value={90}>{t("dash.period90")}</option>
+                <option value={365}>{t("dash.period365")}</option>
               </Select>
             </label>
           </div>
@@ -133,32 +136,32 @@ export function DashboardPage() {
           ) : popular.isError ? (
             <ErrorBox error={popular.error} onRetry={() => void popular.refetch()} />
           ) : popular.data.length === 0 ? (
-            <p className="rounded-md border border-dashed py-8 text-center text-muted-foreground">No loans in this period.</p>
+            <p className="rounded-md border border-dashed py-8 text-center text-muted-foreground">{t("dash.noLoans")}</p>
           ) : (
             <MostBorrowedList rows={popular.data} />
           )}
         </div>
 
         <div className="space-y-4 rounded-xl border bg-card p-5 shadow-sm">
-          <h2 className="text-lg font-semibold">Recent activity</h2>
+          <h2 className="text-lg font-semibold">{t("dash.activity")}</h2>
           {activity.isPending ? (
             <Skeleton className="h-40" />
           ) : activity.isError ? (
             <ErrorBox error={activity.error} onRetry={() => void activity.refetch()} />
           ) : activity.data.results.length === 0 ? (
-            <p className="rounded-md border border-dashed py-8 text-center text-muted-foreground">Nothing has happened yet.</p>
+            <p className="rounded-md border border-dashed py-8 text-center text-muted-foreground">{t("dash.nothingYet")}</p>
           ) : (
             <>
               <ActivityFeed entries={activity.data.results} resetKey={activityPage} />
               <div className="flex items-center justify-between border-t pt-4 text-sm">
                 <Button size="sm" variant="outline" disabled={!activity.data.previous} onClick={() => setActivityPage((page) => page - 1)}>
-                  Newer
+                  {t("dash.newer")}
                 </Button>
                 <span className="text-muted-foreground">
-                  Page {activity.data.page} of {activity.data.total_pages}
+                  {t("dash.page", { page: activity.data.page, total: activity.data.total_pages })}
                 </span>
                 <Button size="sm" variant="outline" disabled={!activity.data.next} onClick={() => setActivityPage((page) => page + 1)}>
-                  Older
+                  {t("dash.older")}
                 </Button>
               </div>
             </>

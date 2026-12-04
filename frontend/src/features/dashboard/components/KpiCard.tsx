@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { cn } from "@/lib/cn";
+import { useT } from "@/lib/i18n/useT";
 
 import { useCountUp } from "../motion";
 
@@ -39,6 +40,7 @@ const DELTA_MS = 10_000;
 export function KpiCard({ label, value, hint, icon: Icon, tone = "neutral", warnWhenPositive = false, to, index = 0 }: KpiCardProps) {
   const effective: Tone = warnWhenPositive ? (Number(value) > 0 ? "warn" : "good") : tone;
   const style = TONES[effective];
+  const { t } = useT();
   const shown = useCountUp(String(value));
 
   // When the number changes by itself (the dashboard refreshes), flag it: a flash and how much it moved.
@@ -73,7 +75,7 @@ export function KpiCard({ label, value, hint, icon: Icon, tone = "neutral", warn
         {change && (
           <span
             role="status"
-            aria-label={`${change.amount > 0 ? "up" : "down"} by ${Math.abs(change.amount)}`}
+            aria-label={t(change.amount > 0 ? "dash.up" : "dash.down", { n: Math.abs(change.amount) })}
             className={cn("text-xs font-medium", change.amount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400")}
           >
             {change.amount > 0 ? "▲" : "▼"} {Math.abs(change.amount)}
@@ -86,7 +88,7 @@ export function KpiCard({ label, value, hint, icon: Icon, tone = "neutral", warn
   );
 
   return to ? (
-    <Link to={to} aria-label={`${label}: ${value}. Open the list`} title={`Open: ${label}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Link to={to} aria-label={t("dash.cardLink", { label, value })} title={t("dash.cardTitle", { label })} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {card}
     </Link>
   ) : (
