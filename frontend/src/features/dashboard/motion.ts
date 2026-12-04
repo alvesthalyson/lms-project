@@ -20,10 +20,12 @@ export function useCountUp(text: string, ms = 900): string {
   const [progress, setProgress] = useState(() => (prefersReducedMotion() || typeof requestAnimationFrame !== "function" ? 1 : 0));
   useEffect(() => {
     if (progress >= 1) return undefined;
-    const start = performance.now();
+    // The clock is the one the browser hands to each animation frame (not performance.now(), which in some environments counts from another origin).
+    let start: number | null = null;
     let frame = 0;
     const tick = (now: number): void => {
-      const t = Math.min(1, (now - start) / ms);
+      start ??= now;
+      const t = Math.min(1, Math.max(0, (now - start) / ms));
       setProgress(t >= 1 ? 1 : easeOut(t));
       if (t < 1) frame = requestAnimationFrame(tick);
     };

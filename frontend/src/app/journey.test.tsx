@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthContext } from "@/features/auth/AuthContext";
 import type { User } from "@/features/auth/types";
@@ -13,6 +13,19 @@ import { router } from "./router";
 
 vi.mock("@/features/dashboard/api");
 vi.mock("@/features/loans/api");
+
+// React Router's data router builds a `Request` with an AbortSignal; Node's `Request` refuses the one jsdom makes. The signal is of no use to these tests, so it is dropped.
+const NativeRequest = globalThis.Request;
+beforeAll(() => {
+  globalThis.Request = class extends NativeRequest {
+    constructor(input: RequestInfo | URL, init?: RequestInit) {
+      super(input, init ? { ...init, signal: undefined } : init);
+    }
+  } as typeof Request;
+});
+afterAll(() => {
+  globalThis.Request = NativeRequest;
+});
 
 const admin: User = {
   id: 1,
