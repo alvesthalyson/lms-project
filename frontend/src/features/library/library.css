@@ -546,7 +546,19 @@
 .lib-plaque small { font: 500 9px var(--lib-display); letter-spacing: 0.26em; color: rgba(233, 192, 106, 0.85); text-transform: uppercase; }
 .lib-plaque strong { font: 700 clamp(11px, 1.35vh, 14px) var(--lib-display); letter-spacing: 0.08em; color: var(--lib-gold-light); text-shadow: 0 1px 2px #000; }
 .lib-plaque em { font-size: 11px; color: #e6d4aa; }
-.lib-hotspot[data-stand] .lib-plaque { bottom: auto; top: -46%; }
+/* floor stands: a row at the bottom of the screen, always whole and clickable (above the hint line) */
+.lib-stands {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5.5vh;
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 64px);
+  pointer-events: none;
+}
+.lib-hotspot--dock { position: relative; width: clamp(120px, 11vw, 170px); height: clamp(56px, 8vh, 76px); }
+.lib-hotspot--dock .lib-plaque { bottom: 50%; transform: translate(-50%, 50%); max-width: none; }
 .lib-hotspot:hover .lib-plaque,
 .lib-hotspot:focus-visible .lib-plaque { border-color: var(--lib-gold-light); box-shadow: 0 0 18px rgba(255, 190, 90, 0.6), 0 4px 14px rgba(0, 0, 0, 0.6); }
 @media (min-width: 901px) { .lib-stage--cards { display: none; } }
