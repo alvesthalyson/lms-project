@@ -38,9 +38,9 @@ export const HALL_SLOTS: readonly HallSlot[] = [
   { x: 0.745, y: 0.52, width: 0.12, height: 0.28 }, // right of the window
   { x: 0.88, y: 0.26, width: 0.12, height: 0.5 }, // far right wall
   { x: 0.76, y: 0.09, width: 0.1, height: 0.34 }, // upper right
-  { x: 0.29, y: 0.855, width: 0.075, height: 0.1, stand: true },
-  { x: 0.47, y: 0.88, width: 0.075, height: 0.1, stand: true },
-  { x: 0.65, y: 0.86, width: 0.075, height: 0.1, stand: true },
+  { x: 0.03, y: 0.05, width: 0.13, height: 0.2 }, // upper left corner, above the balustrade
+  { x: 0.375, y: 0.415, width: 0.13, height: 0.12 }, // wall left of the window, over the desk
+  { x: 0.88, y: 0.02, width: 0.12, height: 0.22 }, // upper right corner
 ];
 
 type Ctx = CanvasRenderingContext2D;

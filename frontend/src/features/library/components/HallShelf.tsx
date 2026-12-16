@@ -12,15 +12,13 @@ interface HallShelfProps {
   slot: HallSlot;
   /** 1-based position, shown as a roman numeral. */
   position: number;
-  /** Docked: sits in a row at the bottom of the screen instead of over the painting, so it is never cropped off-screen. */
-  docked?: boolean;
 }
 
 /**
  * A bookcase of the painted hall that is also a link: it sits exactly over its slot in the painting
  * (percentages of the painting), lights up on hover and shows a brass plaque with the category.
  */
-export function HallShelf({ category, slot, position, docked = false }: HallShelfProps) {
+export function HallShelf({ category, slot, position }: HallShelfProps) {
   const { data } = useBooks({ category: category.id, page_size: 1 });
   const count = data ? copy.hall.bookCount(data.count) : "…";
 
@@ -30,7 +28,7 @@ export function HallShelf({ category, slot, position, docked = false }: HallShel
     event.currentTarget.style.setProperty("--hy", `${((event.clientY - box.top) / box.height) * 100}%`);
   }, []);
 
-  const style: CSSProperties | undefined = docked ? undefined : {
+  const style: CSSProperties = {
     left: `${slot.x * 100}%`,
     top: `${slot.y * 100}%`,
     width: `${slot.width * 100}%`,
@@ -40,8 +38,9 @@ export function HallShelf({ category, slot, position, docked = false }: HallShel
   return (
     <Link
       to={`/shelf/${category.slug}`}
-      className={docked ? "lib-hotspot lib-hotspot--dock" : "lib-hotspot"}
+      className="lib-hotspot"
       data-arch={slot.arch ? "" : undefined}
+      data-stand={slot.stand ? "" : undefined}
       style={style}
       onPointerMove={track}
       aria-label={`${category.name}, ${count}`}

@@ -11,6 +11,7 @@ export const copy = {
     subtitle: "Escolha uma estante para ver seus livros",
     hint: "✦ Passe o cursor sobre uma estante e toque para abri-la ✦",
     counterLink: "Modo balcão",
+    homeLink: "Início",
     loading: "Acendendo as lanternas…",
     error: "Não foi possível abrir o salão agora.",
     retry: "Tentar de novo",

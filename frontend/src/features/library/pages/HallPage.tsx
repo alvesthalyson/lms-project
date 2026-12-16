@@ -16,10 +16,6 @@ export function HallPage() {
   const { data, isLoading, isError, refetch } = useCategories();
   const categories = data?.results ?? [];
   const half = Math.ceil(categories.length / 2);
-  const placed = categories.slice(0, HALL_SLOTS.length).flatMap((category, i) => {
-    const slot = HALL_SLOTS[i];
-    return slot ? [{ category, slot, position: i + 1 }] : [];
-  });
 
   return (
     <main className="lib-hall" aria-labelledby="hall-title">
@@ -50,15 +46,10 @@ export function HallPage() {
       {categories.length > 0 && (
         <nav className="lib-shelves" aria-label={copy.hall.subtitle}>
           <div className="lib-cover">
-            {placed.map(({ category, slot, position }) =>
-              slot.stand ? null : <HallShelf key={category.id} category={category} slot={slot} position={position} />,
-            )}
-          </div>
-          {/* The floor stands sit at the bottom of the screen: over the painting they were cropped on wide windows. */}
-          <div className="lib-stands">
-            {placed.map(({ category, slot, position }) =>
-              slot.stand ? <HallShelf key={category.id} category={category} slot={slot} position={position} docked /> : null,
-            )}
+            {categories.slice(0, HALL_SLOTS.length).map((category, i) => {
+              const slot = HALL_SLOTS[i];
+              return slot ? <HallShelf key={category.id} category={category} slot={slot} position={i + 1} /> : null;
+            })}
           </div>
         </nav>
       )}
@@ -80,7 +71,7 @@ export function HallPage() {
       )}
 
       <p className="lib-hall-foot">
-        {copy.hall.hint} · <Link to="/books">{copy.hall.counterLink}</Link>
+        {copy.hall.hint} · <Link to="/">{copy.hall.homeLink}</Link> · <Link to="/books">{copy.hall.counterLink}</Link>
       </p>
     </main>
   );
