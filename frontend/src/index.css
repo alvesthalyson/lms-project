@@ -63,7 +63,7 @@
 @media (hover: hover) and (pointer: fine) {
   html,
   body {
-    cursor: url("/cursors/feather.svg") 3 29, auto;
+    cursor: url("/cursors/feather.svg") 2 22, auto;
   }
   /* anything clickable: the same feather with a golden nib */
   a[href],
@@ -78,7 +78,7 @@
   .hm-portal-poly,
   .hm-shaped-poly,
   .gl-country--books {
-    cursor: url("/cursors/feather-gold.svg") 3 29, pointer !important;
+    cursor: url("/cursors/feather-gold.svg") 2 22, pointer !important;
   }
   input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
   textarea {
