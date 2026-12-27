@@ -13,6 +13,7 @@ api_v1 = [
     path("", include("apps.loans.urls")),  # loans/, fines/
     path("", include("apps.reservations.urls")),  # reservations/
     path("", include("apps.dashboard.urls")),  # dashboard/...
+    path("", include("apps.stories.urls")),  # stories/ (tales written on the third floor)
     path("", include("apps.core.urls")),  # settings/
 ]
 
