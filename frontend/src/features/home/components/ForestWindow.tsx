@@ -11,13 +11,16 @@ import { Particles } from "../atmosphere/Particles";
 import { Fireworks } from "../atmosphere/Fireworks";
 import { useSceneClock } from "../atmosphere/scene";
 import { seasonOf } from "../atmosphere/season";
-import { storyFor } from "./stories";
+import { storyFor, type Story } from "./stories";
+import type { Tale } from "@/features/stories/tale";
 
 interface ForestWindowProps {
   categories: readonly Category[];
   /** The tale ends by offering the shelf of its category. */
   onOpenCategory: (category: Category) => void;
   onClose: () => void;
+  /** A tale the reader wrote, to be told instead of the tale of the day. */
+  tale?: Tale;
 }
 
 function vars(values: Record<string, string | number>): CSSProperties {
@@ -30,7 +33,7 @@ function vars(values: Record<string, string | number>): CSSProperties {
  * goes live and the tale of the day is told there, a line at a time. At the end the reader can continue on the shelf
  * of the tale's category. Modal: Esc and the X button close it.
  */
-export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWindowProps) {
+export function ForestWindow({ categories, onOpenCategory, onClose, tale }: ForestWindowProps) {
   const { t, lang, catName } = useT();
   const { event, weather } = useSceneClock(); // the weather (real or chosen) falls in the forest; the season of the date adds petals or leaves
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -69,7 +72,7 @@ export function ForestWindow({ categories, onOpenCategory, onClose }: ForestWind
     return () => window.clearTimeout(id);
   }, [goLive]);
 
-  const story = storyFor(lang);
+  const story: Story = useMemo(() => (tale ? { id: tale.id, category: "", title: tale.title, paragraphs: tale.paragraphs } : storyFor(lang)), [tale, lang]);
   // The recorded narration, if it has been generated: it sets how long the text takes to rise.
   const [recorded, setRecorded] = useState<{ lang: string; manifest: Manifest } | null>(null);
   useEffect(() => {

@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { Toaster } from "@/components/Toaster";
 import { useAuth } from "@/features/auth/hooks";
 import { useCategories } from "@/features/books/hooks";
+import { useMyStories } from "@/features/stories/hooks";
+import { taleOf, type Tale } from "@/features/stories/tale";
 import type { Category } from "@/features/books/types";
 import { FilmGrain } from "@/features/library/components/FilmGrain";
 import "@/features/library/library.css";
@@ -28,6 +30,8 @@ import "../home.css";
 
 // The four big dialogs are downloaded the first time they are opened, so that the Home itself starts light.
 const ForestWindow = lazy(() => import("../components/ForestWindow").then((m) => ({ default: m.ForestWindow })));
+const StoryWriterDialog = lazy(() => import("../components/StoryWriterDialog").then((m) => ({ default: m.StoryWriterDialog })));
+const TalePicker = lazy(() => import("../components/TalePicker").then((m) => ({ default: m.TalePicker })));
 const SkyDialog = lazy(() => import("../components/SkyDialog").then((m) => ({ default: m.SkyDialog })));
 const HourglassDialog = lazy(() => import("../components/HourglassDialog").then((m) => ({ default: m.HourglassDialog })));
 const TimeSphereDialog = lazy(() => import("../time/TimeSphereDialog").then((m) => ({ default: m.TimeSphereDialog })));
@@ -104,6 +108,14 @@ export function HomePage() {
   const closeHourglass = useCallback(() => setHourglassOpen(false), []);
   const [skyOpen, setSkyOpen] = useState(false);
   const closeSky = useCallback(() => setSkyOpen(false), []);
+  const [writerOpen, setWriterOpen] = useState(false);
+  const closeWriter = useCallback(() => setWriterOpen(false), []);
+  // The reader's own tales that are ready in this language can be chosen before entering the forest.
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
+  const [tale, setTale] = useState<Tale | null>(null);
+  const myStories = useMyStories(!!user);
+  const myTales = useMemo(() => (myStories.data ?? []).map((story) => taleOf(story, lang)).filter((item): item is Tale => item !== null), [myStories.data, lang]);
   // A country was chosen on the globe: close it and open the shelf with that country's books.
   const pickCountry = useCallback(
     (code: string, name: string) => {
@@ -213,7 +225,21 @@ export function HomePage() {
   };
   // The stained-glass window: the camera goes through it into a forest where the tale of the day is told.
   const openForest = (): void => {
+    if (myTales.length > 0) {
+      setPickerOpen(true); // the reader chooses between the tale of the day and their own
+      return;
+    }
+    setTale(null);
     setForestOpen(true); // the film brings its own sound
+  };
+  const pickTale = (picked: Tale | null): void => {
+    setPickerOpen(false);
+    setTale(picked);
+    setForestOpen(true);
+  };
+  const openWriter = (): void => {
+    sfx.openShelf();
+    setWriterOpen(true);
   };
   const continueTale = (category: Category): void => {
     setForestOpen(false);
@@ -292,6 +318,10 @@ export function HomePage() {
           <SpotButton spot={room.telescope} className={shelfClass} onClick={openSky} ariaLabel={t("sky.open")} haspopup />
         )}
 
+        {room.writing && (
+          <SpotButton spot={room.writing} className={shelfClass} onClick={openWriter} ariaLabel={t("writing.open")} haspopup />
+        )}
+
         {room.portals.map((portal) => (
           <SpotButton
             key={portal.id}
@@ -359,6 +389,11 @@ export function HomePage() {
             🔭 {t("sky.title")}
           </button>
         )}
+        {room.writing && (
+          <button type="button" className="hm-pill" onClick={openWriter} aria-haspopup="dialog">
+            ✒️ {t("writing.title")}
+          </button>
+        )}
         {room.portals.map((portal) => (
           <button key={portal.id} type="button" className="hm-pill hm-pill--portal" onClick={() => goTo(portal.to)}>
             {portalLabel(portal.to)}
@@ -374,7 +409,9 @@ export function HomePage() {
       {reveal && <PicksReveal origin={reveal} onClose={closeReveal} />}
       {open && <ShelfInspector target={open} onClose={close} />}
       <Suspense fallback={null}>
-        {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} />}
+        {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} tale={tale ?? undefined} />}
+        {writerOpen && <StoryWriterDialog onClose={closeWriter} />}
+        {pickerOpen && <TalePicker tales={myTales} onPick={pickTale} onClose={closePicker} />}
         {skyOpen && <SkyDialog date={clock.date} weather={clock.weather} onScience={science ? skyToScience : undefined} onClose={closeSky} />}
         {hourglassOpen && <HourglassDialog onClose={closeHourglass} />}
         {timeOpen && <TimeSphereDialog onClose={closeTime} onPick={pickEraShelf} />}

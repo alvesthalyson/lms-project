@@ -118,6 +118,8 @@ export interface Room {
   hourglass?: Hotspot;
   /** The great telescope: opens the sky of today (moon, constellation, weather). */
   telescope?: Hotspot;
+  /** The star chart with the quill and the inkwell: opens the writing desk, where readers write their own tales. */
+  writing?: Hotspot;
   /** The stained-glass tree at the back: opens the oak of categories. */
   tree?: Hotspot;
   /** The great open book on the desk: the reader's favourites (wish list). */
@@ -252,6 +254,11 @@ const OBSERVATORY: Room = {
       [1144, 433], [1172, 439], [1175, 455], [1125, 586], [1122, 617], [1125, 705], [1119, 717], [1100, 724], [1090, 749], [1112, 867],
       [1137, 880], [1187, 911], [1187, 930], [1150, 946], [975, 946], [931, 930], [931, 911], [981, 880], [1012, 867], [1022, 767],
       [962, 764], [944, 761], [937, 736], [940, 700], [942, 650], [1031, 533], [1046, 541], [1058, 567], [1100, 505], [1130, 450],
+    ], OBSERVATORY_PX) },
+  // the unrolled star chart, the quill and the inkwell on the left desk: the writing desk
+  writing: { id: "writing", rotate: 0, skewY: 0, ...traced([
+      [153, 926], [181, 899], [361, 877], [547, 884], [613, 893], [657, 860], [684, 910], [722, 926], [799, 937], [799, 970],
+      [679, 986], [525, 972], [328, 994], [175, 989],
     ], OBSERVATORY_PX) },
   // the orrery with its planet and golden rings on the left desk: it picks an era of books, like the armillary sphere downstairs
   armillary: { id: "orrery", rotate: 0, skewY: 0, ...traced([

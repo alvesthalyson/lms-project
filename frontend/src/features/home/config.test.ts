@@ -5,7 +5,7 @@ import { categoryKey, HOME_ROOMS, placeCategories, shapePoints, ROOM_ORDER, type
 function everyHotspot(): Array<[string, Hotspot]> {
   return ROOM_ORDER.flatMap((id) => {
     const room = HOME_ROOMS[id];
-    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : []), ...(room.armillary ? [room.armillary] : []), ...(room.telescope ? [room.telescope] : [])].map((h): [string, Hotspot] => [id, h]);
+    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : []), ...(room.armillary ? [room.armillary] : []), ...(room.telescope ? [room.telescope] : []), ...(room.writing ? [room.writing] : [])].map((h): [string, Hotspot] => [id, h]);
   });
 }
 
@@ -263,6 +263,15 @@ describe("the third floor (observatory)", () => {
     expect(room.telescope?.shape?.length).toBeGreaterThan(8);
     expect(HOME_ROOMS.library.telescope).toBeUndefined();
     expect(HOME_ROOMS.upstairs.telescope).toBeUndefined();
+  });
+
+  it("has the writing desk only here, outlined and clear of the telescope", () => {
+    expect(room.writing?.shape?.length).toBeGreaterThan(8);
+    expect(HOME_ROOMS.library.writing).toBeUndefined();
+    expect(HOME_ROOMS.upstairs.writing).toBeUndefined();
+    const box = (h: Hotspot) => [h.left, h.top, h.left + h.width, h.top + h.height] as const;
+    const [a, b] = [box(room.writing!), box(room.telescope!)];
+    expect(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1]).toBe(true);
   });
 
   it("opens the time sphere with the orrery", () => {

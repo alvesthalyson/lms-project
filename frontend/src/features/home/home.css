@@ -687,3 +687,27 @@
 .sky-science { align-self: center; }
 :root[data-theme="light"] .sky-body { color: #3b2410; }
 :root[data-theme="light"] .sky-body h2 { color: #5a2d0e; }
+
+/* The writing desk and the choice of tale */
+.sw-panel { width: min(620px, 100%); }
+.sw-body { flex: 1; min-width: 0; min-height: 0; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 18px; overflow-y: auto; color: #f3e3c3; text-align: center; }
+.sw-body h2 { margin: 2px 0 4px; font: 600 clamp(1.4rem, 3.4vw, 1.9rem) / 1.1 Georgia, serif; color: #ffe8b0; }
+.sw-form { display: grid; gap: 10px; text-align: left; }
+.sw-form label { display: grid; gap: 4px; }
+.sw-form label > span { font: 600 0.78rem Georgia, serif; letter-spacing: 0.1em; text-transform: uppercase; color: #e9c06a; }
+.sw-form input, .sw-form select, .sw-form textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(233, 192, 106, 0.45); background: rgba(12, 20, 48, 0.75); color: #f3e3c3; font: 1rem Georgia, serif; }
+.sw-form textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+.sw-form small { justify-self: end; opacity: 0.7; font-size: 0.75rem; }
+.sw-save { justify-self: center; }
+.sw-save:disabled { opacity: 0.5; cursor: not-allowed; }
+.sw-notice { margin: 0; text-align: center; }
+.sw-notice--error { color: #ffb4a4; }
+.sw-notice--pending { color: #ffd98a; }
+.sw-list .hg-row { grid-template-columns: 1fr auto; }
+.sw-actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.tp-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tp-item { width: 100%; justify-content: center; }
+:root[data-theme="light"] .sw-body { color: #3b2410; }
+:root[data-theme="light"] .sw-body h2 { color: #5a2d0e; }
+:root[data-theme="light"] .sw-form label > span { color: #7a4a18; }
+:root[data-theme="light"] .sw-form input, :root[data-theme="light"] .sw-form select, :root[data-theme="light"] .sw-form textarea { background: rgba(255, 248, 230, 0.9); color: #3b2410; border-color: rgba(120, 70, 20, 0.4); }
