@@ -26,6 +26,8 @@ export interface Hotspot {
    * without accents). Such a hotspot always opens that category, whatever the order of the API list.
    */
   category?: string;
+  /** With `category`: the category may already stand on another bookcase (the same shelf painted twice, as the astronomy ones). */
+  again?: boolean;
   /**
    * Outline of the clickable area, as [x, y] fractions of the picture, so a plaque, a book or a staircase
    * is clickable (and glows) along its own borders and not as a rectangle. The hotspot box must be the
@@ -37,6 +39,7 @@ export interface Hotspot {
 /** Pixel size of the pictures, in which the outlines below were traced. */
 const LIBRARY_PX = { w: 1850, h: 850 } as const;
 const UPSTAIRS_PX = { w: 1672, h: 941 } as const;
+const OBSERVATORY_PX = { w: 2096, h: 1184 } as const;
 
 /** Turn an outline traced in picture pixels into a hotspot box plus `shape` (fractions of the picture). */
 function traced(
@@ -80,7 +83,7 @@ function boxOf(px: { readonly w: number; readonly h: number }, x: number, y: num
   return { left: x / px.w, top: y / px.h, width: w / px.w, height: h / px.h };
 }
 
-export type RoomId = "library" | "upstairs";
+export type RoomId = "library" | "upstairs" | "observatory";
 
 /** A hotspot that takes the visitor to another room (a staircase, a doorway). */
 export interface Portal extends Hotspot {
@@ -113,6 +116,8 @@ export interface Room {
   armillary?: Hotspot;
   /** The hourglass: opens the reader's loans and when each is due. */
   hourglass?: Hotspot;
+  /** The great telescope: opens the sky of today (moon, constellation, weather). */
+  telescope?: Hotspot;
   /** The stained-glass tree at the back: opens the oak of categories. */
   tree?: Hotspot;
   /** The great open book on the desk: the reader's favourites (wish list). */
@@ -213,6 +218,12 @@ const UPSTAIRS: Room = {
   armillary: { id: "armillary-sphere", rotate: 0, skewY: 0, ...traced([[1527, 441], [1550, 446], [1568, 458], [1580, 478], [1584, 500], [1579, 522], [1566, 540], [1550, 552], [1548, 565], [1556, 574], [1560, 582], [1500, 584], [1500, 574], [1507, 565], [1505, 552], [1489, 540], [1476, 522], [1471, 500], [1475, 478], [1487, 458], [1505, 446]], UPSTAIRS_PX) },
   tree: { id: "tree-window", rotate: 0, skewY: 0, ...traced([[800, 240], [797, 261], [789, 281], [776, 298], [759, 311], [739, 319], [718, 322], [697, 319], [677, 311], [660, 298], [647, 281], [639, 261], [636, 240], [639, 219], [647, 199], [660, 182], [677, 169], [697, 161], [718, 158], [739, 161], [759, 169], [776, 182], [789, 199], [797, 219]], UPSTAIRS_PX) },
   portals: [
+    // the spiral staircase that climbs into the tree at the left: the way up to the observatory (outline traced on the 1672x941 picture)
+    { id: "staircase-up", to: "observatory", label: "Subir ao terceiro andar", glow: true, rotate: 0, skewY: 0, ...traced([
+        [21, 454], [50, 397], [114, 369], [193, 351], [286, 327], [304, 276], [336, 219], [386, 158], [464, 147], [532, 183],
+        [557, 247], [550, 301], [514, 336], [461, 347], [421, 369], [386, 411], [414, 476], [436, 526], [457, 583], [471, 647],
+        [486, 697], [443, 733], [336, 769], [186, 769], [104, 772], [104, 697], [171, 669], [196, 597], [171, 547], [107, 511], [43, 490],
+    ], UPSTAIRS_PX) },
     // the steps that go down through the round stairwell in the floor: the way back down (clickable along the outline drawn by hand on the 1672x941 picture)
     { id: "staircase-down", to: "library", label: "Descer ao andar de baixo", glow: true, rotate: 0, skewY: 0, ...traced([
         [543, 676], [542, 738], [544, 759], [548, 762], [551, 771], [551, 789],
@@ -224,21 +235,63 @@ const UPSTAIRS: Room = {
   ],
 };
 
-export const HOME_ROOMS: Readonly<Record<RoomId, Room>> = { library: LIBRARY, upstairs: UPSTAIRS };
+// The third floor: an observatory under a glass dome in the crown of the tree (2096x1184 picture, night all the time).
+const OBSERVATORY: Room = {
+  id: "observatory",
+  background: "/sala-3.jpg",
+  aspect: 2096 / 1184,
+  signs: true,
+  // the astronomy shelves: the same science books as downstairs, painted three times in the picture
+  shelves: [
+    { id: "astro-left", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[30, 405], [350, 405], [350, 610], [30, 610]], OBSERVATORY_PX) },
+    { id: "astro-right", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1830, 410], [2090, 410], [2090, 600], [1830, 600]], OBSERVATORY_PX) },
+    { id: "astro-arch", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1700, 560], [1722, 520], [1760, 505], [1795, 520], [1805, 560], [1805, 780], [1700, 780]], OBSERVATORY_PX) },
+  ],
+  // the great brass telescope in the middle of the floor
+  telescope: { id: "telescope", rotate: 0, skewY: 0, ...traced([
+      [1144, 433], [1172, 439], [1175, 455], [1125, 586], [1122, 617], [1125, 705], [1119, 717], [1100, 724], [1090, 749], [1112, 867],
+      [1137, 880], [1187, 911], [1187, 930], [1150, 946], [975, 946], [931, 930], [931, 911], [981, 880], [1012, 867], [1022, 767],
+      [962, 764], [944, 761], [937, 736], [940, 700], [942, 650], [1031, 533], [1046, 541], [1058, 567], [1100, 505], [1130, 450],
+    ], OBSERVATORY_PX) },
+  // the orrery with its planet and golden rings on the left desk: it picks an era of books, like the armillary sphere downstairs
+  armillary: { id: "orrery", rotate: 0, skewY: 0, ...traced([
+      [8, 690], [40, 655], [120, 630], [170, 610], [255, 600], [330, 615], [350, 650], [345, 700], [300, 730], [270, 745],
+      [275, 800], [300, 835], [300, 850], [170, 850], [200, 800], [205, 745], [140, 745], [60, 740], [20, 725],
+    ], OBSERVATORY_PX) },
+  atmosphere: {
+    rose: { x: 0.5, y: 0.255, r: 0.12 },
+    swag: { from: [0.04, 0.1], bend: [0.5, 0.045], to: [0.96, 0.1] },
+    beams: boxOf(OBSERVATORY_PX, 660, 120, 780, 600),
+    // the arched dome window: the weather of the day shows in its sky
+    glass: { id: "dome-window", rotate: 0, skewY: 0, ...traced([
+        [802, 475], [805, 380], [830, 290], [885, 200], [960, 140], [1058, 110], [1155, 140], [1230, 200], [1285, 290], [1312, 380], [1315, 475],
+      ], OBSERVATORY_PX) },
+  },
+  portals: [
+    // the spiral staircase at the left: the way back down to the second floor (outline traced on the 2096x1184 picture)
+    { id: "staircase-down-3", to: "upstairs", label: "Descer ao andar de baixo", glow: true, rotate: 0, skewY: 0, ...traced([
+        [364, 711], [424, 655], [486, 608], [539, 568], [550, 546], [546, 508], [571, 489], [624, 442], [661, 461], [683, 514],
+        [683, 568], [677, 624], [624, 692], [577, 736], [546, 749], [533, 780], [546, 817], [571, 855], [567, 880], [536, 899],
+        [430, 899], [392, 817],
+      ], OBSERVATORY_PX) },
+  ],
+};
+
+export const HOME_ROOMS: Readonly<Record<RoomId, Room>> = { library: LIBRARY, upstairs: UPSTAIRS, observatory: OBSERVATORY };
 export const FIRST_ROOM: RoomId = "library";
 
 /** Room order, for assigning categories to shelves. */
-export const ROOM_ORDER: readonly RoomId[] = ["library", "upstairs"];
+export const ROOM_ORDER: readonly RoomId[] = ["library", "upstairs", "observatory"];
 
 /** Total number of shelves across all rooms: more categories than this only appear in the bottom buttons. */
-export const TOTAL_SHELVES = ROOM_ORDER.reduce((sum, id) => sum + HOME_ROOMS[id].shelves.length, 0);
+export const TOTAL_SHELVES = ROOM_ORDER.reduce((sum, id) => sum + HOME_ROOMS[id].shelves.filter((h) => !h.again).length, 0);
 
 /** Index of the first category shown in a room (the rooms are filled one after the other). */
 export function firstCategoryIndex(room: RoomId): number {
   let offset = 0;
   for (const id of ROOM_ORDER) {
     if (id === room) return offset;
-    offset += HOME_ROOMS[id].shelves.length;
+    offset += HOME_ROOMS[id].shelves.filter((h) => !h.again).length;
   }
   return offset;
 }
@@ -266,13 +319,15 @@ export interface Placement<C extends CategoryLike = CategoryLike> {
  * Categories left over appear only in the bottom dock.
  */
 export function placeCategories<C extends CategoryLike>(categories: readonly C[]): { byRoom: Record<RoomId, Placement<C>[]>; placed: Set<number> } {
-  const byRoom: Record<RoomId, Placement<C>[]> = { library: [], upstairs: [] };
+  const byRoom: Record<RoomId, Placement<C>[]> = { library: [], upstairs: [], observatory: [] };
   const placed = new Set<number>();
 
   for (const roomId of ROOM_ORDER) {
     for (const spot of HOME_ROOMS[roomId].shelves) {
       if (!spot.category) continue;
-      const category = categories.find((c) => !placed.has(c.id) && (categoryKey(c.slug) === spot.category || categoryKey(c.name) === spot.category));
+      const category = categories.find(
+        (c) => (spot.again || !placed.has(c.id)) && (categoryKey(c.slug) === spot.category || categoryKey(c.name) === spot.category),
+      );
       if (category) {
         byRoom[roomId].push({ spot, category });
         placed.add(category.id);

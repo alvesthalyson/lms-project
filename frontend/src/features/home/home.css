@@ -667,3 +667,23 @@
 .ts-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-top: 4px; }
 .ts-eras .gl-chip:disabled { opacity: 0.4; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .ts-sphere--spin .ts-ring { animation: none; } }
+
+/* The telescope: the sky of the day (moon, constellation, weather) */
+.sky-panel { width: min(600px, 100%); }
+.sky-body { flex: 1; min-width: 0; min-height: 0; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 18px; overflow-y: auto; color: #f3e3c3; text-align: center; }
+.sky-body h2 { margin: 2px 0 4px; font: 600 clamp(1.4rem, 3.4vw, 1.9rem) / 1.1 Georgia, serif; color: #ffe8b0; }
+.sky-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.sky-card { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border-radius: 14px; background: #0c1430; border: 1px solid rgba(233, 192, 106, 0.4); color: #f3e3c3; }
+.sky-card figcaption { display: grid; gap: 2px; }
+.sky-card figcaption strong { font: 600 1.05rem Georgia, serif; color: #ffe8b0; }
+.sky-card figcaption span { font-size: 0.8rem; opacity: 0.8; }
+.sky-art { width: min(160px, 100%); height: auto; }
+.sky-moon-dark { fill: #1b2547; }
+.sky-moon-lit { fill: #f6ebc8; }
+.sky-moon-rim { fill: none; stroke: rgba(246, 235, 200, 0.35); stroke-width: 0.8; }
+.sky-line { stroke: rgba(246, 235, 200, 0.55); stroke-width: 0.8; }
+.sky-star { fill: #fff3c8; }
+.sky-weather { margin: 0; }
+.sky-science { align-self: center; }
+:root[data-theme="light"] .sky-body { color: #3b2410; }
+:root[data-theme="light"] .sky-body h2 { color: #5a2d0e; }

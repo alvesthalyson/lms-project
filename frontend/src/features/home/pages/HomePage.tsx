@@ -17,7 +17,7 @@ import { forestAssets } from "../components/forestScene";
 import { AccountBar } from "../components/AccountBar";
 import { PicksReveal, type RevealOrigin } from "../components/PicksReveal";
 import { ShelfInspector, type InspectorTarget } from "../components/ShelfInspector";
-import { FIRST_ROOM, HOME_ROOMS, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
+import { FIRST_ROOM, HOME_ROOMS, ROOM_ORDER, categoryKey, placeCategories, shapePoints, type Hotspot, type RoomId } from "../config";
 import { RoomAtmosphereLayer } from "../atmosphere/RoomAtmosphereLayer";
 import { useSceneClock } from "../atmosphere/scene";
 import { seasonOf } from "../atmosphere/season";
@@ -28,6 +28,7 @@ import "../home.css";
 
 // The four big dialogs are downloaded the first time they are opened, so that the Home itself starts light.
 const ForestWindow = lazy(() => import("../components/ForestWindow").then((m) => ({ default: m.ForestWindow })));
+const SkyDialog = lazy(() => import("../components/SkyDialog").then((m) => ({ default: m.SkyDialog })));
 const HourglassDialog = lazy(() => import("../components/HourglassDialog").then((m) => ({ default: m.HourglassDialog })));
 const TimeSphereDialog = lazy(() => import("../time/TimeSphereDialog").then((m) => ({ default: m.TimeSphereDialog })));
 const GlobeDialog = lazy(() => import("../globe/GlobeDialog").then((m) => ({ default: m.GlobeDialog })));
@@ -101,6 +102,8 @@ export function HomePage() {
   const closeTime = useCallback(() => setTimeOpen(false), []);
   const [hourglassOpen, setHourglassOpen] = useState(false);
   const closeHourglass = useCallback(() => setHourglassOpen(false), []);
+  const [skyOpen, setSkyOpen] = useState(false);
+  const closeSky = useCallback(() => setSkyOpen(false), []);
   // A country was chosen on the globe: close it and open the shelf with that country's books.
   const pickCountry = useCallback(
     (code: string, name: string) => {
@@ -167,7 +170,10 @@ export function HomePage() {
     pointerRef.current = null;
   };
   const room = HOME_ROOMS[roomId];
-  const portalLabel = (to: RoomId): string => t(to === "library" ? "home.down" : "home.up");
+  const portalLabel = (to: RoomId): string => {
+    if (ROOM_ORDER.indexOf(to) < ROOM_ORDER.indexOf(roomId)) return t("home.down");
+    return t(to === "observatory" ? "home.upThird" : "home.up");
+  };
   const base = theme === "dark" && room.backgroundDark ? room.backgroundDark : room.background;
   const inLang = theme === "dark" ? (room.backgroundDarkByLang ?? room.backgroundByLang) : room.backgroundByLang;
   const background = inLang?.[lang] ?? base; // painted plaques in the reader's language
@@ -217,6 +223,16 @@ export function HomePage() {
     sfx.sand();
     setHourglassOpen(true);
   };
+  const openSky = (): void => {
+    sfx.globeOpen();
+    setSkyOpen(true);
+  };
+  // From the telescope to the Science shelf (the category is found by its painted-sign key).
+  const science = categories.find((c) => categoryKey(c.slug) === "ciencia" || categoryKey(c.name) === "ciencia");
+  const skyToScience = (): void => {
+    setSkyOpen(false);
+    if (science) openCategory(science);
+  };
   const goTo = (to: RoomId): void => {
     sfx.stairs();
     setRoomId(to);
@@ -243,7 +259,7 @@ export function HomePage() {
         {light && <div className="hm-daylight" data-phase={light.phase} style={{ backgroundColor: light.color }} aria-hidden />}
         <RoomAtmosphereLayer room={room} clock={clock} pointerRef={pointerRef} />
         {placements.map(({ spot, category }) => (
-          <SpotButton key={category.id} spot={spot} className={shelfClass} onClick={() => openCategory(category)} haspopup>
+          <SpotButton key={spot.id} spot={spot} className={shelfClass} onClick={() => openCategory(category)} haspopup>
             <span className={labelClass}>{catName(category)}</span>
           </SpotButton>
         ))}
@@ -270,6 +286,10 @@ export function HomePage() {
 
         {room.hourglass && (
           <SpotButton spot={room.hourglass} className={shelfClass} onClick={openHourglass} ariaLabel={t("hourglass.open")} haspopup />
+        )}
+
+        {room.telescope && (
+          <SpotButton spot={room.telescope} className={shelfClass} onClick={openSky} ariaLabel={t("sky.open")} haspopup />
         )}
 
         {room.portals.map((portal) => (
@@ -334,6 +354,11 @@ export function HomePage() {
             ⏳ {t("hourglass.title")}
           </button>
         )}
+        {room.telescope && (
+          <button type="button" className="hm-pill" onClick={openSky} aria-haspopup="dialog">
+            🔭 {t("sky.title")}
+          </button>
+        )}
         {room.portals.map((portal) => (
           <button key={portal.id} type="button" className="hm-pill hm-pill--portal" onClick={() => goTo(portal.to)}>
             {portalLabel(portal.to)}
@@ -350,6 +375,7 @@ export function HomePage() {
       {open && <ShelfInspector target={open} onClose={close} />}
       <Suspense fallback={null}>
         {forestOpen && <ForestWindow categories={categories} onOpenCategory={continueTale} onClose={closeForest} />}
+        {skyOpen && <SkyDialog date={clock.date} weather={clock.weather} onScience={science ? skyToScience : undefined} onClose={closeSky} />}
         {hourglassOpen && <HourglassDialog onClose={closeHourglass} />}
         {timeOpen && <TimeSphereDialog onClose={closeTime} onPick={pickEraShelf} />}
         {globeOpen && <GlobeDialog onClose={closeGlobe} onPick={pickCountry} />}

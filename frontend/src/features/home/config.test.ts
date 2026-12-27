@@ -5,7 +5,7 @@ import { categoryKey, HOME_ROOMS, placeCategories, shapePoints, ROOM_ORDER, type
 function everyHotspot(): Array<[string, Hotspot]> {
   return ROOM_ORDER.flatMap((id) => {
     const room = HOME_ROOMS[id];
-    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : []), ...(room.armillary ? [room.armillary] : [])].map((h): [string, Hotspot] => [id, h]);
+    return [...room.shelves, ...room.portals, ...(room.picks ? [room.picks] : []), ...(room.globe ? [room.globe] : []), ...(room.hourglass ? [room.hourglass] : []), ...(room.favorites ? [room.favorites] : []), ...(room.tree ? [room.tree] : []), ...(room.armillary ? [room.armillary] : []), ...(room.telescope ? [room.telescope] : [])].map((h): [string, Hotspot] => [id, h]);
   });
 }
 
@@ -235,5 +235,37 @@ describe("the armillary sphere", () => {
       if (id !== "upstairs" || hotspot.id === sphere.id) continue;
       expect(shapesOverlap(sphere.shape!, hotspot.shape ?? [[hotspot.left, hotspot.top], [hotspot.left + hotspot.width, hotspot.top], [hotspot.left + hotspot.width, hotspot.top + hotspot.height], [hotspot.left, hotspot.top + hotspot.height]]), hotspot.id).toBe(false);
     }
+  });
+});
+
+describe("the third floor (observatory)", () => {
+  const room = HOME_ROOMS.observatory;
+
+  it("is reached by the spiral staircase of the second floor, and leads back down", () => {
+    expect(HOME_ROOMS.upstairs.portals.some((p) => p.to === "observatory")).toBe(true);
+    expect(room.portals.map((p) => p.to)).toEqual(["upstairs"]);
+    expect(HOME_ROOMS.library.portals.some((p) => p.to === "observatory")).toBe(false);
+  });
+
+  it("has its astronomy shelves open the Science category again, without taking a place from the ground floor", () => {
+    expect(room.shelves.length).toBeGreaterThan(0);
+    for (const shelf of room.shelves) {
+      expect(shelf.category).toBe("ciencia");
+      expect(shelf.again).toBe(true);
+    }
+    const { byRoom, placed } = placeCategories([{ id: 5, name: "Ciência", slug: "ciencia" }]);
+    expect(byRoom.library.map((p) => p.category.id)).toEqual([5]);
+    expect(byRoom.observatory.map((p) => p.category.id)).toEqual(Array(room.shelves.length).fill(5));
+    expect(placed.has(5)).toBe(true);
+  });
+
+  it("has the telescope only here, outlined along its own shape", () => {
+    expect(room.telescope?.shape?.length).toBeGreaterThan(8);
+    expect(HOME_ROOMS.library.telescope).toBeUndefined();
+    expect(HOME_ROOMS.upstairs.telescope).toBeUndefined();
+  });
+
+  it("opens the time sphere with the orrery", () => {
+    expect(room.armillary?.id).toBe("orrery");
   });
 });
