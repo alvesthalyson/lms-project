@@ -241,7 +241,7 @@ describe("the armillary sphere", () => {
 describe("the third floor (observatory)", () => {
   const room = HOME_ROOMS.observatory;
 
-  it("is reached by the spiral staircase of the second floor, and leads back down", () => {
+  it("is reached by the spiral staircase of the second floor, and leads back down by its stairwell", () => {
     expect(HOME_ROOMS.upstairs.portals.some((p) => p.to === "observatory")).toBe(true);
     expect(room.portals.map((p) => p.to)).toEqual(["upstairs"]);
     expect(HOME_ROOMS.library.portals.some((p) => p.to === "observatory")).toBe(false);

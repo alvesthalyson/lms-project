@@ -39,7 +39,7 @@ export interface Hotspot {
 /** Pixel size of the pictures, in which the outlines below were traced. */
 const LIBRARY_PX = { w: 1850, h: 850 } as const;
 const UPSTAIRS_PX = { w: 1672, h: 941 } as const;
-const OBSERVATORY_PX = { w: 2096, h: 1184 } as const;
+const OBSERVATORY_PX = { w: 1760, h: 894 } as const;
 
 /** Turn an outline traced in picture pixels into a hotspot box plus `shape` (fractions of the picture). */
 function traced(
@@ -237,49 +237,49 @@ const UPSTAIRS: Room = {
   ],
 };
 
-// The third floor: an observatory under a glass dome in the crown of the tree (2096x1184 picture, night all the time).
+// The third floor: an observatory under a glass dome in the crown of the tree (1760x894 picture, night all the time).
+// It is the top floor: the only way out is the round stairwell in the floor, at the left.
 const OBSERVATORY: Room = {
   id: "observatory",
   background: "/sala-3.jpg",
-  aspect: 2096 / 1184,
+  aspect: 1760 / 894,
   signs: true,
   // the astronomy shelves: the same science books as downstairs, painted three times in the picture
   shelves: [
-    { id: "astro-left", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[30, 405], [350, 405], [350, 610], [30, 610]], OBSERVATORY_PX) },
-    { id: "astro-right", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1830, 410], [2090, 410], [2090, 600], [1830, 600]], OBSERVATORY_PX) },
-    { id: "astro-arch", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1700, 560], [1722, 520], [1760, 505], [1795, 520], [1805, 560], [1805, 780], [1700, 780]], OBSERVATORY_PX) },
+    { id: "astro-left", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[10, 305], [195, 305], [195, 455], [10, 455]], OBSERVATORY_PX) },
+    { id: "astro-right", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1565, 330], [1760, 330], [1760, 560], [1565, 560]], OBSERVATORY_PX) },
+    { id: "astro-arch", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1450, 430], [1470, 400], [1510, 390], [1550, 400], [1560, 430], [1560, 590], [1450, 590]], OBSERVATORY_PX) },
   ],
   // the great brass telescope in the middle of the floor
   telescope: { id: "telescope", rotate: 0, skewY: 0, ...traced([
-      [1144, 433], [1172, 439], [1175, 455], [1125, 586], [1122, 617], [1125, 705], [1119, 717], [1100, 724], [1090, 749], [1112, 867],
-      [1137, 880], [1187, 911], [1187, 930], [1150, 946], [975, 946], [931, 930], [931, 911], [981, 880], [1012, 867], [1022, 767],
-      [962, 764], [944, 761], [937, 736], [940, 700], [942, 650], [1031, 533], [1046, 541], [1058, 567], [1100, 505], [1130, 450],
+      [993, 312], [1000, 326], [985, 350], [930, 455], [948, 490], [950, 540], [975, 590], [960, 640], [965, 665], [1008, 700],
+      [1008, 725], [960, 750], [830, 750], [786, 725], [790, 705], [830, 680], [858, 660], [865, 590], [830, 585], [795, 590],
+      [800, 560], [840, 490], [870, 430], [920, 390], [955, 330],
     ], OBSERVATORY_PX) },
   // the unrolled star chart, the quill and the inkwell on the left desk: the writing desk
   writing: { id: "writing", rotate: 0, skewY: 0, ...traced([
-      [153, 926], [181, 899], [361, 877], [547, 884], [613, 893], [657, 860], [684, 910], [722, 926], [799, 937], [799, 970],
-      [679, 986], [525, 972], [328, 994], [175, 989],
+      [110, 765], [125, 720], [300, 705], [440, 708], [450, 740], [520, 745], [560, 700], [580, 740], [610, 755], [700, 765],
+      [720, 780], [600, 820], [400, 860], [200, 865], [170, 820],
     ], OBSERVATORY_PX) },
   // the orrery with its planet and golden rings on the left desk: it picks an era of books, like the armillary sphere downstairs
   armillary: { id: "orrery", rotate: 0, skewY: 0, ...traced([
-      [8, 690], [40, 655], [120, 630], [170, 610], [255, 600], [330, 615], [350, 650], [345, 700], [300, 730], [270, 745],
-      [275, 800], [300, 835], [300, 850], [170, 850], [200, 800], [205, 745], [140, 745], [60, 740], [20, 725],
+      [10, 540], [40, 500], [110, 470], [190, 460], [250, 470], [275, 500], [270, 540], [230, 570], [200, 590], [205, 640],
+      [220, 660], [100, 660], [140, 620], [145, 590], [80, 585], [30, 570],
     ], OBSERVATORY_PX) },
   atmosphere: {
     rose: { x: 0.5, y: 0.255, r: 0.12 },
     swag: { from: [0.04, 0.1], bend: [0.5, 0.045], to: [0.96, 0.1] },
-    beams: boxOf(OBSERVATORY_PX, 660, 120, 780, 600),
+    beams: boxOf(OBSERVATORY_PX, 555, 100, 655, 500),
     // the arched dome window: the weather of the day shows in its sky
     glass: { id: "dome-window", rotate: 0, skewY: 0, ...traced([
-        [802, 475], [805, 380], [830, 290], [885, 200], [960, 140], [1058, 110], [1155, 140], [1230, 200], [1285, 290], [1312, 380], [1315, 475],
+        [660, 345], [662, 260], [690, 170], [740, 95], [815, 40], [900, 20], [985, 40], [1060, 95], [1110, 170], [1135, 260], [1138, 345],
       ], OBSERVATORY_PX) },
   },
   portals: [
-    // the spiral staircase at the left: the way back down to the second floor (outline traced on the 2096x1184 picture)
-    { id: "staircase-down-3", to: "upstairs", label: "Descer ao andar de baixo", glow: true, rotate: 0, skewY: 0, ...traced([
-        [364, 711], [424, 655], [486, 608], [539, 568], [550, 546], [546, 508], [571, 489], [624, 442], [661, 461], [683, 514],
-        [683, 568], [677, 624], [624, 692], [577, 736], [546, 749], [533, 780], [546, 817], [571, 855], [567, 880], [536, 899],
-        [430, 899], [392, 817],
+    // the round stairwell in the floor, railed, at the left: the way back down to the second floor
+    { id: "stairwell-down", to: "upstairs", label: "Descer ao andar de baixo", glow: true, rotate: 0, skewY: 0, ...traced([
+        [345, 625], [400, 585], [500, 565], [620, 563], [700, 570], [730, 600], [728, 655], [700, 690], [600, 705], [480, 705],
+        [400, 690], [350, 665],
       ], OBSERVATORY_PX) },
   ],
 };
