@@ -244,11 +244,12 @@ const OBSERVATORY: Room = {
   background: "/sala-3.jpg",
   aspect: 1760 / 894,
   signs: true,
-  // the astronomy shelves: the same science books as downstairs, painted three times in the picture
+  // the four astronomy bookcases, each with a category of its own (Astronomia, Mapas Celestes, Registros Lunares, Cosmologia)
   shelves: [
-    { id: "astro-left", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[10, 305], [195, 305], [195, 455], [10, 455]], OBSERVATORY_PX) },
-    { id: "astro-right", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1565, 330], [1760, 330], [1760, 560], [1565, 560]], OBSERVATORY_PX) },
-    { id: "astro-arch", category: "ciencia", again: true, rotate: 0, skewY: 0, ...traced([[1450, 430], [1470, 400], [1510, 390], [1550, 400], [1560, 430], [1560, 590], [1450, 590]], OBSERVATORY_PX) },
+    { id: "astro-left", category: "astronomia", rotate: 0, skewY: 0, ...traced([[8, 350], [30, 310], [90, 285], [150, 288], [195, 305], [197, 455], [8, 455]], OBSERVATORY_PX) },
+    { id: "astro-left-arch", category: "mapas-celestes", rotate: 0, skewY: 0, ...traced([[208, 400], [222, 372], [250, 352], [280, 365], [292, 395], [292, 455], [208, 455]], OBSERVATORY_PX) },
+    { id: "astro-arch", category: "registros-lunares", rotate: 0, skewY: 0, ...traced([[1458, 445], [1470, 408], [1500, 385], [1535, 400], [1553, 440], [1553, 590], [1458, 590]], OBSERVATORY_PX) },
+    { id: "astro-right", category: "cosmologia", rotate: 0, skewY: 0, ...traced([[1565, 345], [1620, 332], [1700, 325], [1760, 335], [1760, 600], [1620, 600], [1565, 590]], OBSERVATORY_PX) },
   ],
   // the great brass telescope in the middle of the floor
   telescope: { id: "telescope", rotate: 0, skewY: 0, ...traced([

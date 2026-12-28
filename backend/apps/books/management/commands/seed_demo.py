@@ -81,6 +81,23 @@ WORLD_BOOKS = [
 ]
 
 
+#: The bookcases of the observatory (third floor). (title, author, country, year, category, copies).
+ASTRO_BOOKS = [
+    ("Astrofísica para Apressados", "Neil deGrasse Tyson", "US", 2017, "Astronomia", 2),
+    ("Pálido Ponto Azul", "Carl Sagan", "US", 1994, "Astronomia", 2),
+    ("O Universo numa Casca de Noz", "Stephen Hawking", "GB", 2001, "Astronomia", 2),
+    ("Uranometria", "Johann Bayer", "DE", 1603, "Mapas Celestes", 1),
+    ("Atlas Coelestis", "John Flamsteed", "GB", 1729, "Mapas Celestes", 1),
+    ("Sidereus Nuncius", "Galileu Galilei", "IT", 1610, "Mapas Celestes", 2),
+    ("Selenographia", "Johannes Hevelius", "PL", 1647, "Registros Lunares", 1),
+    ("Carregando o Fogo", "Michael Collins", "US", 1974, "Registros Lunares", 2),
+    ("Moondust", "Andrew Smith", "GB", 2005, "Registros Lunares", 2),
+    ("O Universo Elegante", "Brian Greene", "US", 1999, "Cosmologia", 2),
+    ("Os Três Primeiros Minutos", "Steven Weinberg", "US", 1977, "Cosmologia", 2),
+    ("O Universo Inflacionário", "Alan Guth", "US", 1997, "Cosmologia", 2),
+]
+
+
 def _placeholder_isbn(n: int) -> str:
     """A valid ISBN-13 (978-0-0001-0xxx-c) for the world books, which have no real ISBN here."""
     body = f"97800010{n:04d}"
@@ -128,5 +145,10 @@ class Command(BaseCommand):
                 title=title, author_name=author_name, country=country,
                 isbn=_placeholder_isbn(n), year=year, cat_name=cat_name, copies=copies,
             )
-        total = len(DEMO_BOOKS) + len(WORLD_BOOKS)
+        for n, (title, author_name, country, year, cat_name, copies) in enumerate(ASTRO_BOOKS, start=101):
+            created += _add_book(
+                title=title, author_name=author_name, country=country,
+                isbn=_placeholder_isbn(n), year=year, cat_name=cat_name, copies=copies,
+            )
+        total = len(DEMO_BOOKS) + len(WORLD_BOOKS) + len(ASTRO_BOOKS)
         self.stdout.write(self.style.SUCCESS(f"{created} new demo books ({total} total)."))

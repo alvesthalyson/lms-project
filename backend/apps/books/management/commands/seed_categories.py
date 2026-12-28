@@ -8,6 +8,7 @@ from apps.books.models import Category
 #: The shelves of the main reading room, in the order they appear on the Home map.
 #: The first eight sit on the painted signs of the ground floor; the last four (Fantasia, Aventura, Mistério,
 #: Biografia) are the bookcases of the second floor: two on the right and two at the back of the room.
+#: The last four (Astronomia, Mapas Celestes, Registros Lunares, Cosmologia) are the bookcases of the observatory.
 DEFAULT_CATEGORIES: tuple[str, ...] = (
     "Programação",
     "Ficção",
@@ -21,6 +22,10 @@ DEFAULT_CATEGORIES: tuple[str, ...] = (
     "Aventura",
     "Mistério",
     "Biografia",
+    "Astronomia",
+    "Mapas Celestes",
+    "Registros Lunares",
+    "Cosmologia",
 )
 
 

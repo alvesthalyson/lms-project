@@ -247,16 +247,23 @@ describe("the third floor (observatory)", () => {
     expect(HOME_ROOMS.library.portals.some((p) => p.to === "observatory")).toBe(false);
   });
 
-  it("has its astronomy shelves open the Science category again, without taking a place from the ground floor", () => {
-    expect(room.shelves.length).toBeGreaterThan(0);
-    for (const shelf of room.shelves) {
-      expect(shelf.category).toBe("ciencia");
-      expect(shelf.again).toBe(true);
-    }
-    const { byRoom, placed } = placeCategories([{ id: 5, name: "Ciência", slug: "ciencia" }]);
-    expect(byRoom.library.map((p) => p.category.id)).toEqual([5]);
-    expect(byRoom.observatory.map((p) => p.category.id)).toEqual(Array(room.shelves.length).fill(5));
-    expect(placed.has(5)).toBe(true);
+  it("has four astronomy bookcases, each with a category of its own (none of them Science)", () => {
+    expect(room.shelves.map((shelf) => shelf.category)).toEqual(["astronomia", "mapas-celestes", "registros-lunares", "cosmologia"]);
+    const all = [
+      { id: 1, name: "Ciência", slug: "ciencia" },
+      { id: 2, name: "Astronomia", slug: "astronomia" },
+      { id: 3, name: "Mapas Celestes", slug: "mapas-celestes" },
+      { id: 4, name: "Registros Lunares", slug: "registros-lunares" },
+      { id: 5, name: "Cosmologia", slug: "cosmologia" },
+    ];
+    const { byRoom } = placeCategories(all);
+    expect(byRoom.observatory.map((p) => p.category.id)).toEqual([2, 3, 4, 5]);
+    expect(byRoom.library.some((p) => p.category.id === 1)).toBe(true);
+  });
+
+  it("leaves a bookcase empty until its category exists, and never fills it with another one", () => {
+    const { byRoom } = placeCategories([{ id: 1, name: "Ciência", slug: "ciencia" }]);
+    expect(byRoom.observatory).toEqual([]);
   });
 
   it("has the telescope only here, outlined along its own shape", () => {
