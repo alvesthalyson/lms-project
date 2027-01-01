@@ -711,3 +711,4 @@
 :root[data-theme="light"] .sw-body h2 { color: #5a2d0e; }
 :root[data-theme="light"] .sw-form label > span { color: #7a4a18; }
 :root[data-theme="light"] .sw-form input, :root[data-theme="light"] .sw-form select, :root[data-theme="light"] .sw-form textarea { background: rgba(255, 248, 230, 0.9); color: #3b2410; border-color: rgba(120, 70, 20, 0.4); }
+.tp-lang { margin-left: 8px; font-size: 0.7rem; letter-spacing: 0.1em; opacity: 0.7; }

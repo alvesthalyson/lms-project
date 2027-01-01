@@ -2,9 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "@/features/auth/hooks";
-import { useCreateStory, useDeleteStory, useMyStories, useRetranslateStory } from "@/features/stories/hooks";
-import type { Story } from "@/features/stories/types";
-import type { Key, Lang } from "@/lib/i18n/dictionaries";
+import { useCreateStory, useDeleteStory, useMyStories } from "@/features/stories/hooks";
+import type { Lang } from "@/lib/i18n/dictionaries";
 import { useT } from "@/lib/i18n/useT";
 
 const TEXT_MAX = 8000;
@@ -14,12 +13,7 @@ const LANGUAGES: ReadonlyArray<readonly [Lang, string]> = [
   ["ja", "日本語"],
 ];
 
-type Notice = { kind: "ok" | "pending" | "error"; message: string };
-
-function noticeFor(story: Story, t: (key: Key) => string): Notice {
-  if (story.complete) return { kind: "ok", message: t("writing.saved") };
-  return { kind: "pending", message: t(story.translation_error === "no_key" ? "writing.noKey" : "writing.savedPending") };
-}
+type Notice = { kind: "ok" | "error"; message: string };
 
 interface StoryWriterDialogProps {
   onClose: () => void;
@@ -40,7 +34,6 @@ export function StoryWriterDialog({ onClose }: StoryWriterDialogProps) {
   const stories = useMyStories(!!user);
   const create = useCreateStory();
   const remove = useDeleteStory();
-  const retry = useRetranslateStory();
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -61,10 +54,10 @@ export function StoryWriterDialog({ onClose }: StoryWriterDialogProps) {
     create.mutate(
       { title: title.trim(), text: text.trim(), language },
       {
-        onSuccess: (story) => {
+        onSuccess: () => {
           setTitle("");
           setText("");
-          setNotice(noticeFor(story, t));
+          setNotice({ kind: "ok", message: t("writing.saved") });
         },
         onError: () => setNotice({ kind: "error", message: t("writing.error") }),
       },
@@ -132,14 +125,9 @@ export function StoryWriterDialog({ onClose }: StoryWriterDialogProps) {
                 <ul className="hg-list sw-list">
                   {mine.map((story) => (
                     <li key={story.id} className="hg-row">
-                      <span className="hg-book">{story.translations[story.original_lang].title}</span>
-                      <span className="hg-when">{story.complete ? t("writing.ready") : t("writing.pending")}</span>
+                      <span className="hg-book">{story.title}</span>
+                      <span className="hg-when">{story.language.toUpperCase()}</span>
                       <span className="sw-actions">
-                        {!story.complete && (
-                          <button type="button" className="hm-pill" disabled={retry.isPending} onClick={() => retry.mutate(story.id, { onSuccess: (done) => setNotice(noticeFor(done, t)) })}>
-                            {retry.isPending && retry.variables === story.id ? t("writing.saving") : t("writing.translate")}
-                          </button>
-                        )}
                         <button type="button" className="hm-pill hm-pill--ghost" onClick={() => remove.mutate(story.id)}>
                           {t("writing.delete")}
                         </button>

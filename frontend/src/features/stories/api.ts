@@ -16,8 +16,3 @@ export async function createStory(payload: StoryPayload): Promise<Story> {
 export async function deleteStory(id: number): Promise<void> {
   await apiClient.delete(`/stories/${id}/`);
 }
-
-export async function retranslateStory(id: number): Promise<Story> {
-  const { data } = await apiClient.post<Story>(`/stories/${id}/translate/`);
-  return data;
-}

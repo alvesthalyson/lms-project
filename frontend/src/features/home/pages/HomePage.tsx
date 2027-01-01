@@ -110,12 +110,12 @@ export function HomePage() {
   const closeSky = useCallback(() => setSkyOpen(false), []);
   const [writerOpen, setWriterOpen] = useState(false);
   const closeWriter = useCallback(() => setWriterOpen(false), []);
-  // The reader's own tales that are ready in this language can be chosen before entering the forest.
+  // The reader's own tales (in the language each was written in) can be chosen before entering the forest.
   const [pickerOpen, setPickerOpen] = useState(false);
   const closePicker = useCallback(() => setPickerOpen(false), []);
   const [tale, setTale] = useState<Tale | null>(null);
   const myStories = useMyStories(!!user);
-  const myTales = useMemo(() => (myStories.data ?? []).map((story) => taleOf(story, lang)).filter((item): item is Tale => item !== null), [myStories.data, lang]);
+  const myTales = useMemo(() => (myStories.data ?? []).map(taleOf).filter((item): item is Tale => item !== null), [myStories.data]);
   // A country was chosen on the globe: close it and open the shelf with that country's books.
   const pickCountry = useCallback(
     (code: string, name: string) => {

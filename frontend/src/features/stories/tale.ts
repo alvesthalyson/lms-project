@@ -2,10 +2,11 @@ import type { Lang } from "@/lib/i18n/dictionaries";
 
 import type { Story } from "./types";
 
-/** What the forest tells: a title and one paragraph per breath of the narrator. */
+/** What the forest shows: a title and one paragraph per breath, in the language it was written in. */
 export interface Tale {
   id: string;
   title: string;
+  lang: Lang;
   paragraphs: readonly string[];
 }
 
@@ -16,10 +17,9 @@ export function paragraphsOf(text: string): string[] {
   return parts.map((part) => part.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
 }
 
-/** The tale in a language, or null while that language has no translation yet. */
-export function taleOf(story: Story, lang: Lang): Tale | null {
-  const entry = story.translations[lang];
-  const paragraphs = paragraphsOf(entry.text);
-  if (!entry.title.trim() || paragraphs.length === 0) return null;
-  return { id: `mine-${story.id}`, title: entry.title, paragraphs };
+/** The tale of a story, or null when it has nothing to show. */
+export function taleOf(story: Story): Tale | null {
+  const paragraphs = paragraphsOf(story.text);
+  if (!story.title.trim() || paragraphs.length === 0) return null;
+  return { id: `mine-${story.id}`, title: story.title, lang: story.language, paragraphs };
 }

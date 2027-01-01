@@ -19,7 +19,7 @@ interface ForestWindowProps {
   /** The tale ends by offering the shelf of its category. */
   onOpenCategory: (category: Category) => void;
   onClose: () => void;
-  /** A tale the reader wrote, to be told instead of the tale of the day. */
+  /** A tale the reader wrote, shown on the screen (without the narrator) instead of the tale of the day. */
   tale?: Tale;
 }
 
@@ -73,20 +73,23 @@ export function ForestWindow({ categories, onOpenCategory, onClose, tale }: Fore
   }, [goLive]);
 
   const story: Story = useMemo(() => (tale ? { id: tale.id, category: "", title: tale.title, paragraphs: tale.paragraphs } : storyFor(lang)), [tale, lang]);
+  // A tale of the reader stays in the language it was written in, and has no recorded or spoken narration.
+  const textLang = tale?.lang ?? lang;
   // The recorded narration, if it has been generated: it sets how long the text takes to rise.
   const [recorded, setRecorded] = useState<{ lang: string; manifest: Manifest } | null>(null);
   useEffect(() => {
     let current = true;
+    if (tale) return undefined;
     void loadManifest(lang).then((manifest) => {
       if (current && manifest && manifestMatches(manifest, story.paragraphs)) setRecorded({ lang, manifest });
     });
     return () => {
       current = false;
     };
-  }, [lang, story]);
-  const manifest = recorded?.lang === lang ? recorded.manifest : null;
-  const seconds = scrollSeconds(story.paragraphs, lang, manifest);
-  const times = useMemo(() => paragraphTimes(story.paragraphs, lang, manifest), [story, lang, manifest]);
+  }, [lang, story, tale]);
+  const manifest = !tale && recorded?.lang === lang ? recorded.manifest : null;
+  const seconds = scrollSeconds(story.paragraphs, textLang, manifest);
+  const times = useMemo(() => paragraphTimes(story.paragraphs, textLang, manifest), [story, textLang, manifest]);
 
   // The text rises in step with the voice: each paragraph is at the reading line while it is being told.
   useEffect(() => {
@@ -120,13 +123,13 @@ export function ForestWindow({ categories, onOpenCategory, onClose, tale }: Fore
   }, [live]);
   // The sound can be turned on halfway through: the narrator then joins in where the text is, not from the start.
   useEffect(() => {
-    if (!live || !sound || away) return undefined;
+    if (!live || !sound || away || tale) return undefined; // the reader's own tales are only read, not narrated
     const elapsed = (Date.now() - liveAt.current) / 1000;
-    const from = paragraphAt(story.paragraphs, lang, elapsed, manifest);
+    const from = paragraphAt(story.paragraphs, textLang, elapsed, manifest);
     // At the very start the voice waits for the text to begin to rise; later it joins in at once.
     const delay = from === 0 ? Math.max(0, TIMES.scrollStart - elapsed) * 1000 : 0;
     return narrate(story.paragraphs, lang, { from, delay, manifest });
-  }, [live, sound, away, story, lang, manifest]);
+  }, [live, sound, away, story, lang, textLang, manifest, tale]);
   // Under the narrator, a soft melody hums from the moment the story begins.
   useEffect(() => {
     if (!live || !sound || away) return undefined;
@@ -215,7 +218,7 @@ export function ForestWindow({ categories, onOpenCategory, onClose, tale }: Fore
             ))}
           </div>
         </div>
-        <div className="fw-end" style={vars({ d: `${endDelay(story.paragraphs, lang, manifest)}s` })}>
+        <div className="fw-end" style={vars({ d: `${endDelay(story.paragraphs, textLang, manifest)}s` })}>
           {next && (
             <button type="button" className="fw-btn fw-btn--main" onClick={() => onOpenCategory(next)}>
               {t("forest.next")} {catName(next)}

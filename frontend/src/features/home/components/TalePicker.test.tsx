@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TalePicker } from "./TalePicker";
 
-const tale = { id: "mine-1", title: "A coruja", paragraphs: ["Era uma vez."] };
+const tale = { id: "mine-1", title: "A coruja", lang: "pt" as const, paragraphs: ["Era uma vez."] };
 
 describe("TalePicker", () => {
   it("offers the tale of the day and the reader's own, and tells which one was chosen", () => {

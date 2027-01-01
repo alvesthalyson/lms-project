@@ -5,14 +5,9 @@ import type { Story } from "./types";
 
 const story = (over: Partial<Story> = {}): Story => ({
   id: 7,
-  original_lang: "pt",
-  translations: {
-    pt: { title: "A coruja", text: "Primeira parte.\n\nSegunda parte,\nna mesma frase." },
-    en: { title: "The owl", text: "First part.\n\nSecond part." },
-    ja: { title: "", text: "" },
-  },
-  missing: ["ja"],
-  complete: false,
+  title: "A coruja",
+  text: "Primeira parte.\n\nSegunda parte,\nna mesma frase.",
+  language: "pt",
   created_at: "2026-12-27T00:00:00Z",
   ...over,
 });
@@ -32,12 +27,12 @@ describe("paragraphsOf", () => {
 });
 
 describe("taleOf", () => {
-  it("tells the story in the language asked", () => {
-    expect(taleOf(story(), "pt")).toEqual({ id: "mine-7", title: "A coruja", paragraphs: ["Primeira parte.", "Segunda parte, na mesma frase."] });
-    expect(taleOf(story(), "en")?.title).toBe("The owl");
+  it("keeps the language the story was written in", () => {
+    expect(taleOf(story())).toEqual({ id: "mine-7", title: "A coruja", lang: "pt", paragraphs: ["Primeira parte.", "Segunda parte, na mesma frase."] });
+    expect(taleOf(story({ language: "ja", title: "ふくろう", text: "むかしむかし。" }))?.lang).toBe("ja");
   });
 
-  it("has no tale in a language that is not translated yet", () => {
-    expect(taleOf(story(), "ja")).toBeNull();
+  it("has no tale for an empty text", () => {
+    expect(taleOf(story({ text: " " }))).toBeNull();
   });
 });

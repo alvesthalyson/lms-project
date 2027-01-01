@@ -137,6 +137,3 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
 
 from .api import *  # noqa: E402,F401,F403  (REST_FRAMEWORK, SIMPLE_JWT, SPECTACULAR_SETTINGS, CORS_*)
-
-# Stories written by readers are translated with the Claude API (key in ANTHROPIC_API_KEY, read by the translator).
-STORY_TRANSLATION_MODEL = os.environ.get("STORY_TRANSLATION_MODEL", "claude-haiku-5-5")

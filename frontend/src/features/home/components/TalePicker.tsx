@@ -4,7 +4,7 @@ import type { Tale } from "@/features/stories/tale";
 import { useT } from "@/lib/i18n/useT";
 
 interface TalePickerProps {
-  /** The tales the reader wrote that are ready in the current language. */
+  /** The tales the reader wrote, each in the language it was written in. */
   tales: readonly Tale[];
   /** Null means the tale of the day. */
   onPick: (tale: Tale | null) => void;
@@ -49,7 +49,7 @@ export function TalePicker({ tales, onPick, onClose }: TalePickerProps) {
             {tales.map((tale) => (
               <li key={tale.id}>
                 <button type="button" className="hm-pill tp-item" onClick={() => onPick(tale)}>
-                  📖 {tale.title}
+                  📖 {tale.title} <span className="tp-lang">{tale.lang.toUpperCase()}</span>
                 </button>
               </li>
             ))}

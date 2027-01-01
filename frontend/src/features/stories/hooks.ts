@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { createStory, deleteStory, listStories, retranslateStory } from "./api";
+import { createStory, deleteStory, listStories } from "./api";
 import type { StoryPayload } from "./types";
 
 export const storyKeys = { all: ["stories"] as const };
@@ -22,14 +22,6 @@ export function useDeleteStory() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => deleteStory(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: storyKeys.all }),
-  });
-}
-
-export function useRetranslateStory() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => retranslateStory(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: storyKeys.all }),
   });
 }
