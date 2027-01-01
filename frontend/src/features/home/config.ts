@@ -244,12 +244,13 @@ const OBSERVATORY: Room = {
   background: "/sala-3.jpg",
   aspect: 1760 / 894,
   signs: true,
-  // the four astronomy bookcases, each with a category of its own (Astronomia, Mapas Celestes, Registros Lunares, Cosmologia)
+  // the painted plaques of the observatory, as on the lower floors: each hotspot sits on a plaque, not on the bookcase.
+  // (Three desk plaques had garbled lettering and no category: their text was painted out of the picture.)
   shelves: [
-    { id: "astro-left", category: "astronomia", rotate: 0, skewY: 0, ...traced([[8, 350], [30, 310], [90, 285], [150, 288], [195, 305], [197, 455], [8, 455]], OBSERVATORY_PX) },
-    { id: "astro-left-arch", category: "mapas-celestes", rotate: 0, skewY: 0, ...traced([[208, 400], [222, 372], [250, 352], [280, 365], [292, 395], [292, 455], [208, 455]], OBSERVATORY_PX) },
-    { id: "astro-arch", category: "registros-lunares", rotate: 0, skewY: 0, ...traced([[1458, 445], [1470, 408], [1500, 385], [1535, 400], [1553, 440], [1553, 590], [1458, 590]], OBSERVATORY_PX) },
-    { id: "astro-right", category: "cosmologia", rotate: 0, skewY: 0, ...traced([[1565, 345], [1620, 332], [1700, 325], [1760, 335], [1760, 600], [1620, 600], [1565, 590]], OBSERVATORY_PX) },
+    { id: "plaque-astronomia", category: "astronomia", rotate: 0, skewY: 0, ...traced([[80, 282], [173, 305], [172, 334], [80, 308]], OBSERVATORY_PX) },
+    { id: "plaque-mapas", category: "mapas-celestes", rotate: 0, skewY: 0, ...traced([[73, 342], [166, 362], [165, 387], [72, 369]], OBSERVATORY_PX) },
+    { id: "plaque-astronomia-2", category: "astronomia", again: true, rotate: 0, skewY: 0, ...traced([[1580, 320], [1679, 287], [1693, 297], [1686, 320], [1585, 345], [1575, 333]], OBSERVATORY_PX) },
+    { id: "plaque-lunar", category: "registros-lunares", rotate: 0, skewY: 0, ...traced([[1577, 696], [1699, 718], [1703, 745], [1582, 730]], OBSERVATORY_PX) },
   ],
   // the great brass telescope in the middle of the floor
   telescope: { id: "telescope", rotate: 0, skewY: 0, ...traced([

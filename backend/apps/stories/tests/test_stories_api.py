@@ -49,6 +49,7 @@ class TestCreate:
         assert fake_translation == [("pt", ["en", "ja"])]
         assert body["original_lang"] == "pt"
         assert body["complete"] is True and body["missing"] == []
+        assert body["translation_error"] is None
         assert body["translations"]["pt"] == {"title": "A coruja", "text": TEXT}
         assert body["translations"]["en"]["title"] == "A coruja [en]"
         assert body["translations"]["ja"]["text"] == f"{TEXT} [ja]"
@@ -66,7 +67,15 @@ class TestCreate:
         assert r.status_code == 201
         assert r.json()["complete"] is False
         assert r.json()["missing"] == ["en", "ja"]
+        assert r.json()["translation_error"] == "failed"
         assert Story.objects.get().text_pt == TEXT
+
+    def test_without_a_key_the_answer_says_so(self, member, monkeypatch):
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        r = as_user(member).post("/api/v1/stories/", {"title": "A coruja", "text": TEXT, "language": "pt"}, format="json")
+        assert r.status_code == 201
+        assert r.json()["translation_error"] == "no_key"
+        assert r.json()["complete"] is False
 
     def test_validation(self, member, fake_translation):
         client = as_user(member)

@@ -13,6 +13,8 @@ export interface Story {
   missing: Lang[];
   complete: boolean;
   created_at: string;
+  /** Why the story was not fully translated: no API key on the server, or a failed call. Null when it was. */
+  translation_error?: "no_key" | "failed" | null;
 }
 
 export interface StoryPayload {

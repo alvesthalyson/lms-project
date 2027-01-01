@@ -25,6 +25,11 @@ LANGUAGE_NAMES = {"pt": "Brazilian Portuguese", "en": "English", "ja": "Japanese
 class TranslationUnavailable(Exception):
     """No key, no network, or an answer that could not be used."""
 
+    #: "no_key" when ANTHROPIC_API_KEY is missing, "failed" for anything else.
+    def __init__(self, message: str = "", reason: str = "failed") -> None:
+        super().__init__(message)
+        self.reason = reason
+
 
 def build_prompt(title: str, text: str, source: str, targets: list[str]) -> str:
     wanted = ", ".join(f'"{lang}" ({LANGUAGE_NAMES[lang]})' for lang in targets)
@@ -62,7 +67,7 @@ def translate(title: str, text: str, source: str, targets: list[str]) -> dict[st
         return {}
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
-        raise TranslationUnavailable("ANTHROPIC_API_KEY is not set")
+        raise TranslationUnavailable("ANTHROPIC_API_KEY is not set", reason="no_key")
     body = json.dumps(
         {
             "model": getattr(settings, "STORY_TRANSLATION_MODEL", "claude-haiku-5-5"),

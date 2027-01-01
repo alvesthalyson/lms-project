@@ -247,18 +247,21 @@ describe("the third floor (observatory)", () => {
     expect(HOME_ROOMS.library.portals.some((p) => p.to === "observatory")).toBe(false);
   });
 
-  it("has four astronomy bookcases, each with a category of its own (none of them Science)", () => {
-    expect(room.shelves.map((shelf) => shelf.category)).toEqual(["astronomia", "mapas-celestes", "registros-lunares", "cosmologia"]);
+  it("has a hotspot on each painted plaque, with a category of its own (none of them Science)", () => {
+    expect(room.shelves.map((shelf) => shelf.category)).toEqual(["astronomia", "mapas-celestes", "astronomia", "registros-lunares"]);
     const all = [
       { id: 1, name: "Ciência", slug: "ciencia" },
       { id: 2, name: "Astronomia", slug: "astronomia" },
       { id: 3, name: "Mapas Celestes", slug: "mapas-celestes" },
       { id: 4, name: "Registros Lunares", slug: "registros-lunares" },
-      { id: 5, name: "Cosmologia", slug: "cosmologia" },
     ];
     const { byRoom } = placeCategories(all);
-    expect(byRoom.observatory.map((p) => p.category.id)).toEqual([2, 3, 4, 5]);
+    expect(byRoom.observatory.map((p) => p.category.id)).toEqual([2, 3, 2, 4]);
     expect(byRoom.library.some((p) => p.category.id === 1)).toBe(true);
+  });
+
+  it("keeps the plaques small, as on the lower floors: no hotspot covers a whole bookcase", () => {
+    for (const shelf of room.shelves) expect(shelf.width * shelf.height).toBeLessThan(0.02);
   });
 
   it("leaves a bookcase empty until its category exists, and never fills it with another one", () => {

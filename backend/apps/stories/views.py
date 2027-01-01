@@ -26,8 +26,12 @@ class StoryViewSet(
 
     def _saved_and_translated(self, serializer) -> Response:
         story = serializer.save()
-        story_service.translate_story(story)
-        return Response(self.get_serializer(story).data)
+        return self._translated(story)
+
+    def _translated(self, story: Story) -> Response:
+        """The story with, when it could not be translated, why ("no_key" or "failed")."""
+        reason = story_service.translate_story(story)
+        return Response({**self.get_serializer(story).data, "translation_error": reason})
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -44,6 +48,4 @@ class StoryViewSet(
     @action(detail=True, methods=["post"])
     def translate(self, request, pk=None):
         """Tries again to translate a story that was saved without its translations."""
-        story = self.get_object()
-        story_service.translate_story(story)
-        return Response(self.get_serializer(story).data)
+        return self._translated(self.get_object())

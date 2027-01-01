@@ -92,9 +92,9 @@ ASTRO_BOOKS = [
     ("Selenographia", "Johannes Hevelius", "PL", 1647, "Registros Lunares", 1),
     ("Carregando o Fogo", "Michael Collins", "US", 1974, "Registros Lunares", 2),
     ("Moondust", "Andrew Smith", "GB", 2005, "Registros Lunares", 2),
-    ("O Universo Elegante", "Brian Greene", "US", 1999, "Cosmologia", 2),
-    ("Os Três Primeiros Minutos", "Steven Weinberg", "US", 1977, "Cosmologia", 2),
-    ("O Universo Inflacionário", "Alan Guth", "US", 1997, "Cosmologia", 2),
+    ("O Universo Elegante", "Brian Greene", "US", 1999, "Astronomia", 2),
+    ("Os Três Primeiros Minutos", "Steven Weinberg", "US", 1977, "Astronomia", 2),
+    ("O Universo Inflacionário", "Alan Guth", "US", 1997, "Astronomia", 2),
 ]
 
 
